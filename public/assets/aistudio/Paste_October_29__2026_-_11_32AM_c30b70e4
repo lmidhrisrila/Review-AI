@@ -1,0 +1,1099 @@
+
+read https://silvi.ai, and i want to create the clone application, so give me the prompt for creating the application
+
+I have reviewed the official website of Silvi at silvi.ai, including its main features and documentation. Silvi is a platform for systematic reviews, scoping reviews, and evidence synthesis. It helps researchers import studies, screen titles and abstracts, extract data from PDFs, collaborate with reviewers, and export research results. It also provides AI-assisted screening and data extraction while allowing researchers to verify and correct the suggestions. 
+
+silvi.ai
++2
+
+For your project, I recommend building an AI-powered systematic and scoping review application inspired by Silvi's functionality, rather than copying its proprietary code, branding, or exact interface. You can use your own name, design, and implementation while building equivalent research workflows.
+
+Below is a comprehensive prompt you can paste into an AI coding tool such as Cursor, Replit, Bolt, Lovable, or another full-stack application builder.
+
+1. Master prompt — build the complete application
+Copy the entire prompt below and paste it into your preferred AI application builder.
+
+AI Research Review Platform
+Full-stack application specification · Copy-ready
+
+Prompt begins
+
+Project: EvidenceFlow — AI-powered systematic review and scoping review platform
+Act as a senior full-stack software engineer, AI engineer, UX/UI designer, database architect, and research-methodology specialist.
+
+Build a complete, responsive, secure web application called EvidenceFlow. It should provide the core functionality of a modern AI-assisted literature review platform, with workflows inspired by Silvi.ai, but use original branding, original UI components, and independently implemented code.
+
+The application should be suitable for researchers, university faculty, PhD students, librarians, and research teams conducting systematic reviews, scoping reviews, integrative reviews, and other evidence syntheses.
+
+1. Technology stack
+Use the following technology stack unless the development environment requires an equivalent:
+
+Frontend: Next.js, React, TypeScript.
+
+Styling: Tailwind CSS and an accessible component library.
+
+Database: PostgreSQL.
+
+ORM and migrations: Prisma.
+
+Authentication: secure session-based authentication with email verification and password reset.
+
+File storage: private object storage for uploaded PDFs and research files.
+
+AI: provider-agnostic LLM service with configurable API keys.
+
+PDF processing: text extraction, page mapping, and document viewing.
+
+Charts: a maintained React charting library.
+
+Background processing: job queue for AI extraction, PDF processing, and large imports.
+
+Testing: unit, integration, and end-to-end tests.
+
+Deployment: Docker-compatible setup and documented cloud deployment.
+
+Keep the application modular so that the database, AI provider, file storage, and bibliographic integrations can be changed independently.
+
+2. Authentication and user management
+Implement:
+
+User registration and sign-in.
+
+Email verification and password reset.
+
+User profile and preferences.
+
+Secure logout and session management.
+
+Personal and team workspaces.
+
+Role-based access control: owner, administrator, reviewer, and read-only viewer.
+
+Project invitations and membership management.
+
+Secure project and document access.
+
+Each user must see only the projects and documents they are authorized to access.
+
+3. Research dashboard
+Create a professional dashboard with:
+
+Total review projects.
+
+Studies imported.
+
+Duplicates identified and resolved.
+
+Studies awaiting screening.
+
+Included and excluded studies.
+
+Full-text assessments pending.
+
+Data extraction progress.
+
+Unresolved reviewer conflicts.
+
+Recent activity.
+
+Upcoming tasks and assignments.
+
+Include a Create New Review button and a list of projects with their titles, review type, status, last updated date, and progress.
+
+Allow users to search, filter, sort, archive, duplicate, and reopen projects.
+
+4. Create a new review project
+Provide a guided project creation wizard.
+
+Fields should include:
+
+Review title.
+
+Review type: systematic review, scoping review, integrative review, rapid review, or other.
+
+Research question.
+
+Background and rationale.
+
+Objectives.
+
+Review framework, such as PICO, PCC, or another custom framework.
+
+Population or participants.
+
+Intervention, concept, or exposure.
+
+Comparator, if applicable.
+
+Outcomes.
+
+Study designs.
+
+Publication date range.
+
+Language restrictions.
+
+Publication types.
+
+Inclusion criteria.
+
+Exclusion criteria.
+
+Protocol attachment.
+
+Review team members.
+
+Allow researchers to edit the protocol and maintain a version history. Record protocol changes without overwriting the original history.
+
+5. Import research studies
+Create a flexible study import module.
+
+Support:
+
+RIS files.
+
+BibTeX files.
+
+CSV files.
+
+EndNote XML.
+
+DOI and PMID lists.
+
+Manual reference entry.
+
+Reference-manager exports.
+
+Supported database integrations when real API credentials and access are available.
+
+Provide import options for PubMed, OpenAlex, ERIC, Zotero, Web of Science, and other sources where technically and legally supported.
+
+Each import should record the source, search query or strategy where available, date of import, number of records retrieved, parsing errors, and duplicate counts.
+
+Allow the user to preview imported records before confirming the import.
+
+Preserve available metadata, including:
+
+Title.
+
+Authors.
+
+Publication year.
+
+Abstract.
+
+Journal.
+
+DOI.
+
+PMID.
+
+ISSN.
+
+Volume, issue, and pages.
+
+Keywords.
+
+Publication type.
+
+Language.
+
+Database source.
+
+URL.
+
+Full-text file reference.
+
+Never invent missing bibliographic fields.
+
+6. Deduplication
+Develop a dedicated deduplication workspace.
+
+Detect potential duplicates using:
+
+Exact DOI.
+
+Exact PMID.
+
+Normalized title.
+
+Title and publication year.
+
+Author and bibliographic metadata.
+
+Configurable fuzzy title similarity.
+
+Display suspected duplicates side by side, with differences highlighted.
+
+Let the researcher compare metadata and choose which record to retain. Provide a merge option that preserves complementary metadata, source provenance, and an audit trail.
+
+Do not automatically discard a record solely because its title is similar to another record.
+
+Display counts for imported records, unique records, confirmed duplicates, unresolved potential duplicates, and retained records.
+
+7. Title and abstract screening
+Create a fast, intuitive screening workspace.
+
+Display:
+
+Study title.
+
+Abstract.
+
+Authors and publication year.
+
+DOI and source.
+
+Keywords.
+
+User-defined eligibility criteria.
+
+Screening status.
+
+Reviewer notes.
+
+AI recommendation, if enabled.
+
+Provide the following decisions:
+
+Include.
+
+Exclude.
+
+Maybe / unclear.
+
+Not yet screened.
+
+Features must include:
+
+Keyboard shortcuts.
+
+Previous and next study navigation.
+
+Bulk screening.
+
+Search and filters.
+
+Screening progress.
+
+Saved decisions.
+
+Reviewer notes.
+
+Configurable exclusion reasons.
+
+Study assignment.
+
+Decision history.
+
+Exclusion reasons should be configurable, for example:
+
+Wrong population.
+
+Wrong concept or intervention.
+
+Wrong outcome.
+
+Wrong study design.
+
+Outside the date range.
+
+Wrong publication type.
+
+Wrong language.
+
+Conference abstract only.
+
+Duplicate record.
+
+Other, with a comment.
+
+Keep title/abstract screening decisions distinct from full-text decisions.
+
+8. AI-assisted screening
+Add an AI screening module that evaluates studies against the project's saved eligibility criteria.
+
+For each study, display:
+
+AI recommendation.
+
+Criteria that appear to be satisfied.
+
+Criteria that appear not to be satisfied.
+
+Relevant supporting text from the title or abstract.
+
+Explanation of uncertainty.
+
+Confidence information, only when meaningfully supported.
+
+AI provider and model.
+
+Timestamp and prompt version.
+
+Allow reviewers to accept, reject, or modify the suggestion.
+
+Maintain a record of the original AI recommendation and the final human decision.
+
+The AI must not invent evidence or treat absent information as proof of ineligibility. When information is insufficient, recommend further assessment rather than an unsupported exclusion.
+
+AI screening must be optional. The application should remain fully usable for manual screening when no AI service is configured.
+
+9. Full-text screening and PDF reader
+Provide a full-text assessment workspace with:
+
+PDF upload.
+
+Private document storage.
+
+PDF viewer.
+
+Page navigation.
+
+Text search.
+
+Zoom controls.
+
+Highlighting and annotations.
+
+Reviewer notes.
+
+Full-text include/exclude/maybe decisions.
+
+Specific full-text exclusion reasons.
+
+Linkage between a study's bibliographic record and its PDF.
+
+Extract PDF text while preserving page-level references where technically possible.
+
+For scanned documents, support optional OCR processing.
+
+If a PDF is unavailable or its text cannot be extracted, explain the problem and allow manual assessment.
+
+Never display fabricated PDF content or pretend that a document was successfully processed when it was not.
+
+10. Data extraction
+Create a configurable data extraction module.
+
+Researchers must be able to define their own extraction forms and reuse templates across projects.
+
+Include example fields for:
+
+Study ID.
+
+First author.
+
+Publication year.
+
+Country.
+
+Research objective.
+
+Study design.
+
+Research setting.
+
+Sample size.
+
+Population characteristics.
+
+Intervention or exposure.
+
+Comparator.
+
+Outcomes.
+
+Measurement instruments.
+
+Main findings.
+
+Effect estimates.
+
+Limitations.
+
+Funding.
+
+Conflicts of interest.
+
+Risk of bias or critical appraisal.
+
+Qualitative codes and themes.
+
+Additional researcher-defined fields.
+
+Support text, number, date, categorical, multiple-choice, Boolean, and long-text fields.
+
+Researchers must be able to edit, reorder, validate, add, and remove fields.
+
+11. AI-assisted data extraction
+Implement AI-assisted extraction from uploaded full-text PDFs.
+
+For each extracted value, store:
+
+Field name.
+
+Extracted value.
+
+Supporting source text.
+
+PDF page number, when available.
+
+AI model and processing timestamp.
+
+Verification status.
+
+Human corrections.
+
+Reviewer notes.
+
+Highlight supporting passages in the PDF when possible.
+
+Let researchers accept, edit, or reject extracted values individually.
+
+Mark missing information as "Not reported" or "Unable to determine" rather than generating plausible but unsupported answers.
+
+Clearly distinguish information explicitly reported in the paper from AI interpretations.
+
+12. Tables, qualitative coding, and analysis
+Build an interactive data workspace with:
+
+Configurable extraction tables.
+
+Column sorting.
+
+Search and filters.
+
+Grouping and categorization.
+
+Editable cells.
+
+Saved views.
+
+Qualitative coding.
+
+Custom categories and tags.
+
+Descriptive statistics.
+
+Publication-year distributions.
+
+Study-design distributions.
+
+Geographic distributions.
+
+Outcome summaries.
+
+Configurable charts and plots.
+
+Charts must be generated from actual extracted data. Show missing values clearly and do not imply that descriptive summaries constitute a meta-analysis.
+
+13. PRISMA tracking and reporting
+Create a review progress module that tracks:
+
+Records identified from each source.
+
+Records imported.
+
+Duplicate records removed.
+
+Records screened.
+
+Records excluded at title/abstract stage.
+
+Reports sought for retrieval.
+
+Reports not retrieved.
+
+Full-text reports assessed.
+
+Reports excluded with reasons.
+
+Studies included in the final review.
+
+Generate a PRISMA-style flow diagram using recorded project counts and the appropriate reporting structure.
+
+Validate count consistency and flag missing or inconsistent numbers.
+
+Allow researchers to export the underlying counts and prepare a report for review. Do not claim formal PRISMA compliance merely because a flow diagram is generated.
+
+14. Team collaboration
+Implement team features including:
+
+Invite reviewers by email.
+
+Assign studies to individual reviewers.
+
+Assign batches of studies.
+
+Independent dual screening.
+
+Optional blinded decisions.
+
+Reviewer agreement tracking.
+
+Conflict detection.
+
+Conflict resolution.
+
+Shared project notes.
+
+Notifications.
+
+Activity history.
+
+Support configurable requirements for how many reviewers must assess a study.
+
+Preserve original independent decisions when resolving conflicts. Do not silently replace one reviewer's decision with another's.
+
+15. Exports and reproducibility
+Allow export of:
+
+All imported references.
+
+Deduplicated references.
+
+Included studies.
+
+Excluded studies and reasons.
+
+Screening decisions.
+
+Data extraction tables.
+
+Qualitative coding data.
+
+AI suggestions and verification status.
+
+PRISMA counts.
+
+Review activity and decision logs.
+
+Support CSV, XLSX, RIS, and BibTeX where appropriate. Provide structured report exports for review summaries.
+
+Record import dates, search strategies, protocol versions, screening decisions, AI processing details, extraction edits, and conflict-resolution actions.
+
+Ensure exported files can be opened and reused in common reference-management and spreadsheet software.
+
+16. User interface and visual design
+Design an original, polished research application.
+
+Use a professional, minimal visual style with:
+
+A left navigation sidebar.
+
+A compact top navigation bar.
+
+A project dashboard.
+
+Clean data tables.
+
+Clear study status labels.
+
+A split-screen screening interface.
+
+A PDF viewer with an adjacent extraction panel.
+
+Progress indicators.
+
+Helpful empty states.
+
+Confirmation dialogs for destructive operations.
+
+Toast notifications.
+
+Loading, error, and retry states.
+
+Light and dark themes.
+
+Responsive layouts for desktop, tablet, and mobile.
+
+Keyboard navigation and accessible controls.
+
+Use original branding, icons, colors, layouts, and component designs. Do not copy Silvi's logo, proprietary assets, text, or exact screen layouts.
+
+17. Required application pages
+Create these pages and make navigation functional:
+
+Public landing page.
+
+Registration and sign-in.
+
+Password reset.
+
+User dashboard.
+
+Project creation wizard.
+
+Project overview.
+
+Protocol and eligibility criteria.
+
+Study import.
+
+Import history.
+
+Deduplication workspace.
+
+Title and abstract screening.
+
+Full-text screening.
+
+PDF reader.
+
+Data extraction forms.
+
+Data extraction table.
+
+Qualitative coding.
+
+Analysis and charts.
+
+PRISMA reporting.
+
+Team and reviewer assignments.
+
+Conflict resolution.
+
+Activity and audit log.
+
+User and project settings.
+
+Administrative settings.
+
+18. Database and backend
+Design a normalized relational database with entities for:
+
+Users.
+
+Workspaces.
+
+Workspace memberships.
+
+Projects.
+
+Protocol versions.
+
+Eligibility criteria.
+
+Import batches.
+
+Search histories.
+
+Studies.
+
+Study identifiers.
+
+Duplicate groups.
+
+Full-text documents.
+
+Screening assignments.
+
+Screening decisions.
+
+Exclusion reasons.
+
+AI screening suggestions.
+
+Extraction templates.
+
+Extraction fields.
+
+Extracted values.
+
+Evidence spans and PDF annotations.
+
+Reviewer conflicts.
+
+Team invitations.
+
+Notifications.
+
+Project activity logs.
+
+Export jobs.
+
+Implement database migrations, indexes, foreign keys, validation, pagination, and transaction handling.
+
+Enforce authorization on the server for every project, study, document, and export operation.
+
+19. Security and reliability
+Implement:
+
+Secure password handling and session management.
+
+Server-side authorization.
+
+Input validation.
+
+Rate limiting.
+
+Secure file upload and download.
+
+Private PDF storage.
+
+Environment-based secrets.
+
+Protection against common web vulnerabilities.
+
+AI prompt-injection precautions for untrusted PDF content.
+
+Background job status and retries.
+
+Error logging without exposing secrets.
+
+Backup and recovery guidance.
+
+Data deletion and retention controls.
+
+Tests for permissions and data isolation.
+
+Never expose API keys or privileged credentials in frontend code.
+
+20. Implementation and acceptance criteria
+Build a working application, not just a landing page or a static mockup.
+
+Prioritize the following implementation order:
+
+Phase 1 — Functional MVP
+
+Authentication.
+
+Project creation.
+
+Study import.
+
+Deduplication.
+
+Manual screening.
+
+Screening progress.
+
+Persistent database.
+
+Basic CSV and RIS exports.
+
+Phase 2 — AI and full-text review
+
+PDF uploads and reader.
+
+AI screening suggestions.
+
+Evidence-linked data extraction.
+
+Editable extraction tables.
+
+Phase 3 — Research teams and analysis
+
+Dual screening.
+
+Blinding and conflict resolution.
+
+Team assignments.
+
+PRISMA tracking.
+
+Charts and advanced exports.
+
+Phase 4 — Production readiness
+
+Security hardening.
+
+Automated tests.
+
+Background processing.
+
+Performance improvements.
+
+Deployment and backup documentation.
+
+The application is considered functional only when a user can create an account, create a review, import real references, remove or resolve duplicates, screen studies, save decisions, reopen the project, and export the saved results without losing data.
+
+Provide:
+
+Complete source code.
+
+Database schema and migrations.
+
+Example environment configuration.
+
+Setup instructions.
+
+Sample demonstration project.
+
+Test suite.
+
+Deployment guide.
+
+Documentation of configured and unconfigured external integrations.
+
+Start by implementing Phase 1 end to end. Verify each workflow before moving to the next phase. Do not claim that features are complete until they have been implemented and tested.
+
+End of prompt
+2. Recommended application architecture
+These are the main modules I would build first, based on Silvi's published functionality. 
+
+silvi.ai
++3
+
+User & project management
+
+Accounts, reviews, protocols, teams, permissions
+
+Study collection
+
+Import references, preserve metadata, deduplicate
+
+Screening
+
+Eligibility criteria, reviewer decisions, AI suggestions
+
+Full-text extraction
+
+PDF reading, highlights, evidence-linked fields
+
+Collaboration
+
+Assignments, blinding, conflicts, audit history
+
+Evidence analysis & reporting
+
+Extraction tables, descriptive charts, PRISMA counts, exports
+
+Shared infrastructure: PostgreSQL · Private file storage · AI service · Background jobs · Audit logs
+
+3. Important features you should not overlook
+For a research application, the following are especially important.
+
+Feature
+
+Why it matters
+
+Evidence-linked AI extraction
+
+Every extracted value should be traceable to the paper and, where possible, its PDF page.
+
+Human-controlled screening
+
+AI should recommend decisions, not silently determine the final study selection.
+
+Reproducible decisions
+
+Preserve screening decisions, exclusion reasons, protocol changes, and reviewer corrections.
+
+Reliable deduplication
+
+Similar titles are not necessarily duplicates; researchers need to inspect uncertain matches.
+
+Independent reviewers
+
+Reviewers should be able to work independently before conflicts are resolved.
+
+Validated exports
+
+Researchers must be able to use the resulting records in their review, spreadsheet, and reference-management workflows.
+
+4. How to start building it
+I recommend following these steps rather than asking the AI builder to generate every advanced feature in one attempt.
+
+Create the project. Paste the master prompt into your chosen coding tool and ask it to implement Phase 1.
+
+Test the essential workflow. Create a project, import a sample RIS file, identify duplicates, screen studies, and export the decisions.
+
+Add AI carefully. Configure the AI provider only after the manual screening and database workflows are working.
+
+Add PDF extraction and collaboration. Implement evidence highlighting, extraction templates, independent screening, and conflict resolution.
+
+Deploy securely. Configure production storage, authentication, database backups, API keys, and permissions before using real research data.
+
+One important distinction: this prompt defines the application you want to build; it does not itself create or deploy the software. External database integrations and AI capabilities will also require the appropriate APIs, credentials, and implementation.
+
+5. Choose your development approach
+If you are a beginner, the best tool depends on whether you want to minimize coding or have full control over the source code.
+
+How do you want to build the application?
+
+
+Visual AI builder — build the interface and application with minimal coding.
+
+
+AI coding assistant — generate and manage the complete source code.
+
+
+Local Windows application development — build and test on my computer step by step.
+
+Where do you want to run it?
+
+
+Online web application accessible through a browser.
+
+Initially on my Windows computer, then deploy online.
+
+University or institutional server.
+My recommendation is to begin with a working application for importing, deduplicating, and screening studies. Once that foundation works reliably, add AI screening and evidence-linked extraction. This approach will give you a usable research platform earlier and make it easier to test each feature before proceeding to the next.
+
+Help me build the EvidenceFlow AI-powered systematic review application using this approach: visual AI builder with minimal coding. Deployment preference: online web application. Give me the exact first steps and adapt the master prompt to this setup.
+Let's build EvidenceFlow, your own AI-powered systematic review and scoping review platform, using a visual AI builder with minimal coding. We will build it as an online web application that you can access through your browser without installing programming tools on your computer.
+
+My recommendation is to start with Lovable for the visual interface and application generation, connected to a managed database and authentication service. We will build and test one working stage at a time rather than trying to create the entire Silvi-inspired platform in one step.
+
+1. What we will build first
+Autonomous Research Assistant Platform — · Built with Blink
+
+Stage 1 — Dashboard and projects
+
+Start here
+Create projects, choose a review type, view progress, and manage research workspaces.
+
+Silvi
+
+Stage 2 — Import and screening
+
+Upload RIS and CSV files, detect duplicate references, and screen titles and abstracts.
+
+Semantic Reader – Augmented Application to Make Reading PDFs Easier | HKUST Library
+
+Stage 3 — AI and PDF extraction
+
+Read papers, extract evidence, and review AI-generated suggestions with source references.
+
+Overview of the Association Between the Pathophysiology, Types, and Management of Sickle Cell Disease and Stroke | Cureus
+
+Stage 4 — Reporting and collaboration
+
+Reviewer conflicts, extraction tables, PRISMA flow diagrams, charts, and exports.
+
+2. Open the visual AI builder
+Lovable IA - Editor de desarrollo web impulsado por IA
+
+Lovable
+Generate and refine a web application using natural-language instructions.
+
+Open Lovable
+
+3. Exact first steps
+Follow these steps on your Windows computer.
+
+Create your Lovable account
+
+Open lovable.dev.
+
+Sign up or sign in.
+
+Open your workspace dashboard.
+
+Choose the option to create a new project.
+
+Lovable builds applications from plain-English instructions, so you do not need to write code manually. 
+
+From Idea to App
++1
+
+Create the EvidenceFlow project
+
+Give the project the name EvidenceFlow.
+
+In the prompt box, select the build option if a mode selector is available. Paste the first prompt from Section 4 below.
+
+Important: Do not paste the entire large master prompt from our previous message yet. We will build the application in manageable stages to reduce errors and avoid wasting build credits.
+
+Review the generated application
+
+Wait for the initial build to finish. Preview the application and check that the sidebar, dashboard, navigation, and project creation screen are working.
+
+You should be able to click through the interface rather than see only a static design.
+
+Connect the backend
+
+For the simplest start, use Lovable Cloud if its backend option is available in your workspace. It can provide a managed database, authentication, storage, and server-side functionality.
+
+Alternatively, connect your own Supabase project if you want to manage the backend directly in your own Supabase account. Decide before adding substantial data because switching backend types later is not automatic. 
+
+Lovable
++1
+
+Lovable Cloud: Open Lovable
+
+Supabase: supabase.com
+
+My recommendation: start with Lovable Cloud unless you already have a reason to manage Supabase yourself.
+
+Save your work and test it
+
+Use the available project history or version controls before major changes. Later, connect GitHub for source-code backup if that option is available.
+
+Do not upload confidential research documents until access controls and private file storage have been configured and tested.
+
+4. Your adapted first prompt for Lovable
+This prompt is specifically for the first build: a polished interface, navigation, dashboard, and project creation. It is intentionally smaller than the full specification.
+
+EvidenceFlow — Phase 1
+Initial build
+Copy and paste this prompt into the Lovable project builder.
+
+Prompt text
+
+Build the first phase of EvidenceFlow, a professional AI-powered systematic review and scoping review web application inspired by the functionality of modern literature review tools such as Silvi.ai. Use original branding and an original design. I am a beginner and want to build this application through visual prompts, with minimal manual coding.
+
+Technology and backend: Use Lovable's supported React, TypeScript, and Tailwind stack. Use Lovable Cloud for managed authentication, database, and storage when available. Do not add a separate backend provider unless needed. Use persistent database records rather than localStorage for real project data. Do not hardcode fake production metrics.
+
+Design: Create a clean, professional academic research interface. Use a left sidebar, top navigation, white or soft-neutral backgrounds, restrained indigo accents, clear typography, accessible controls, and responsive layouts. The product name is EvidenceFlow. Do not copy Silvi's branding, logo, exact interface, or proprietary assets.
+
+Pages: Public landing page, sign-up and sign-in, protected dashboard, Create Review wizard, project overview, protocol and eligibility criteria, Import Studies interface, screening placeholder, data extraction placeholder, and settings.
+
+Dashboard: Show project cards or a project table, review type, project status, last-updated time, and progress. Provide search, filtering, sorting, and a Create New Review button. Show helpful empty states when no projects exist. Do not show invented study counts or pretend that records have been imported.
+
+Create Review wizard: Collect review title, review type (systematic review, scoping review, integrative review, rapid review, or other), research question, objectives, framework (PICO, PCC, or custom), inclusion criteria, exclusion criteria, publication date range, languages, study designs, and review team details. Allow a draft to be saved and edited.
+
+Functional requirements: Use real authentication and protect project pages. Persist projects in the database. Associate each project with its authorized owner. Enforce database access rules so users cannot read or modify another user's projects. Validate required fields. Make navigation, create, edit, search, and delete or archive actions functional. Ask for approval before destructive actions. Include loading, error, success, and empty states. Add basic database migrations or schema management through the supported backend workflow.
+
+Scope control: Build only this first phase fully. Do not attempt to implement AI screening, PDF extraction, complex deduplication, external database APIs, subscriptions, or team collaboration yet. Prepare clean reusable components and data models so those features can be added in later phases. Do not create fake buttons, fake AI responses, or simulated database persistence. If a backend integration is not configured, explain what I need to connect rather than claiming it works.
+
+Acceptance tests: A new user can sign up and sign in, create a review, see it on the dashboard, open it, edit its details, and still see the saved project after refreshing the browser. A second user cannot access the first user's private projects. Verify the key flows, fix build errors, and explain any setup action I need to perform manually. Give me beginner-friendly instructions and do not ask me to edit source code manually unless absolutely necessary.
+
+5. The next prompts we will use
+After Phase 1 is working, use these prompts one at a time.
+
+Phase 2 — Study import and deduplication
+
+Import RIS and CSV files, validate bibliographic fields, identify DOI and title matches, and let researchers resolve possible duplicates.
+
+Phase 3 — Screening
+
+Include/exclude/maybe decisions, exclusion reasons, reviewer notes, filters, and saved screening progress.
+
+Phase 4 — AI and PDF extraction
+
+Configure secure AI access, extract text from PDFs, provide evidence-linked suggestions, and require human verification.
+
+6. Publish your online application
+When the first version is working:
+
+Select Publish in the Lovable editor.
+
+Review the suggested application URL and available access settings.
+
+Publish the current version.
+
+Open the published URL in a separate browser window and test sign-in, project creation, saving, and access restrictions.
+
+Lovable's publishing workflow deploys a snapshot to a shareable web address with HTTPS; you can update the published version as the application develops. 
+
+Lovable Documentation
+
+Do not treat publishing as proof of production readiness. Verify authentication, database access rules, private file storage, backups, and error handling before inviting researchers to use the application.
+
+Your immediate task
+Do only this now: open Lovable, create the EvidenceFlow project, paste the Phase 1 prompt, and let it generate the first version.
+
+Then tell me what you see: the dashboard preview, a request to connect the backend, or an error message. I can guide you through the next step based on the actual screen, without requiring you to write code yourself.
+
+This might also interest you.
+
+
+
+Ads do not influence the answers you get from ChatGPT. Your chats stay private. 
+Learn about ads and personalization
+
+
+

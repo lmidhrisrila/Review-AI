@@ -1,0 +1,969 @@
+Study characteristics and population
+Table field	What it means	Where to find it in the article	What you extract
+Study ID	Unique identifier	Title page / your screening file	Author-Year
+Author	Study authors	First page	Full citation
+Publication year	Year published	Citation / first page	2025
+Country	Location of study	Methods / setting	Saudi Arabia
+Study design	Research methodology	Abstract / Methods	RCT, cohort, cross-sectional, etc.
+Setting	Where research occurred	Methods	University, hospital, community
+Sample size	Number of participants	Methods / flow diagram / results	Total N
+Mean age	Average participant age	Baseline table / Participants	Mean ± SD
+Age range	Minimum and maximum age	Participants / Table 1	18–25
+Gender	Distribution of participants	Table 1	Male/female counts
+Population	Who participated	Methods	University students
+Recruitment	How participants were recruited	Methods	Convenience, random sampling, etc.
+Follow-up	How long participants were followed	Methods / Results	3 months
+Attrition	Withdrawals or losses	Flowchart / Results	Lost to follow-up, reasons
+
+Important: Mean age is not always available. If an article reports only an age range or age categories, do not calculate or guess the mean. Record NR (Not reported).
+2. Intervention, comparator, outcomes, and results
+These fields are usually found in the Methods section, Intervention subsection, Results section, tables, figures, and supplementary files.
+Your table column	What to extract	Where to find it	Example
+Intervention details	What was given or performed	Methods – Intervention	2-hour disaster training session
+Intervention duration	Length of intervention	Methods	2 hours, one session
+Intervention frequency	How many sessions	Methods	4 sessions
+Intervention provider	Who delivered it	Methods	Trained instructor
+Intervention group	Participants receiving intervention	Methods / Results	n = 100
+Comparator details	What the intervention was compared with	Methods	Usual curriculum
+Control group	Participants in comparator group	Methods / Results	n = 100
+Outcome measure	Tool used to measure outcome	Methods / Instruments	Disaster knowledge scale
+Outcome definition	What outcome represents	Methods	Knowledge of emergency procedures
+Measurement time	When outcome was measured	Methods / Results	Baseline, 1 month
+Main findings	Authors' reported results	Results / Abstract	Knowledge increased
+Effect size	Magnitude of difference or association	Results / Tables	Mean difference = 3.4 points
+P-value	Statistical significance	Results / Tables	p = 0.002
+Confidence interval	Precision of effect estimate	Results / Tables	95% CI 1.2–5.6
+Weight	Contribution of study to meta-analysis	Meta-analysis output	12.5%
+Sample size per arm	Participants in each group	Table 1 / Results	100 vs. 100
+
+How to identify intervention and comparator details
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+13
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Look for the following phrases in a research paper:
+- Intervention group / experimental group
+- Treatment group
+- Control group / comparison group
+- Usual care / standard care
+- Placebo
+- Wait-list control
+- No intervention
+- Active comparator
+- Pre-test / post-test
+- Follow-up
+Example:
+Item	Intervention group	Control group
+Participants	100	100
+Program	Disaster training	Usual curriculum
+Duration	2 hours	No additional program
+Baseline score	10.2	10.1
+Post-intervention score	15.2	11.8
+
+If the article is not an intervention study (e.g., cross-sectional survey), Intervention and Comparator may not apply. Don't force these columns into every study.
+
+3. Effect size, outcome measures, p-value, and weight
+These are commonly confused by new systematic reviewers.
+A. Outcome measure
+An outcome measure is the instrument, scale, test, variable, or method used to measure something.
+
+Examples:
+- Disaster Preparedness Questionnaire (DPQ)
+- Knowledge score
+- Attitude score
+- Preparedness behavior score
+- Hospital admission
+- Mortality
+- Quality of life
+- Number of emergency kits
+Where to find it:
+- Methods → Outcome measures
+- Methods → Data collection instruments
+- Statistical analysis section
+- Results tables
+- Appendix / supplementary materials
+Extract the name of the instrument, what it measures, its scoring range, and its measurement time if available.
+B. Effect size
+Effect size indicates how large the observed effect or relationship is, not just whether it is statistically significant.
+Data type	Common effect size	Example
+Continuous outcome	Mean Difference (MD)	MD = 3.4
+Continuous outcome, different scales	Standardized Mean Difference (SMD)	SMD = 0.65
+Binary outcome	Risk Ratio (RR)	RR = 1.45
+Binary outcome	Odds Ratio (OR)	OR = 2.10
+Binary outcome	Risk Difference (RD)	RD = 0.12
+Time-to-event outcome	Hazard Ratio (HR)	HR = 0.75
+Correlation	Pearson r / Spearman rho	r = 0.42
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Where to find effect size:
+- Results tables
+- Statistical analysis
+- Forest plots
+- Supplementary tables
+- Meta-analysis calculations
+If you are conducting a meta-analysis, you may need to calculate the effect size yourself from the reported data when appropriate. Record whether it was reported directly or calculated by your review team.
+C. P-value
+The p-value indicates how compatible the observed data are with the statistical null hypothesis under the test's assumptions.
+
+Examples:
+- p = 0.002
+- p = 0.04
+- p = 0.28
+- p < 0.001
+- p = NS (if only reported as not significant)
+Do not interpret p = 0.04 as automatically meaning a clinically important or large effect.
+
+A small p-value does not necessarily mean a large effect. A study can report a small effect with a statistically significant p-value, or a large but imprecise effect that is not statistically significant.
+D. Weight
+Weight is usually a meta-analysis field, not a normal study characteristic.
+
+It refers to the contribution of an individual study to the pooled effect estimate, commonly expressed as a percentage.
+
+Example:
+Study	Effect size	Weight
+Study A	0.50	30%
+Study B	0.70	25%
+Study C	0.20	45%
+Total	Pooled effect	100%
+
+Where to find it:
+- Your meta-analysis software output (e.g., RevMan)
+- Forest plot
+- Meta-analysis summary table
+If you are only performing a narrative or scoping review, you may not have any weight field. Record NA (Not applicable).
+
+Do not confuse:
+- Weight of study in meta-analysis → contribution to pooled estimate.
+- Study quality → quality of methodology.
+- Participant weight in kg → physical measurement.
+4. Risk of Bias — how to assess it
+Risk of bias is not simply a statement from the authors. As a systematic reviewer, you assess whether the study methods could systematically distort the results.
+
+You must evaluate the study using an appropriate tool based on its design.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+A. Risk-of-bias tools by study design
+Study design	Recommended tool
+Randomized controlled trials (RCTs)	Cochrane RoB 2
+Non-randomized intervention studies	ROBINS-I
+Cross-sectional studies	JBI Critical Appraisal Checklist for Analytical Cross-Sectional Studies
+Cohort studies	JBI Cohort Checklist or appropriate ROBINS-I approach
+Case-control studies	JBI Case-Control Checklist
+Qualitative studies	JBI Qualitative Checklist
+Prevalence studies	JBI Prevalence Checklist
+Diagnostic accuracy studies	QUADAS-2
+Systematic reviews	AMSTAR 2
+
+The choice of tool depends on your review design and included studies.
+B. Risk of bias in an RCT — RoB 2 domains
+For a randomized controlled trial, assess these five domains:
+Domain	What you check	Example of a possible concern
+1. Randomization process	Was randomization appropriate? Were groups comparable at baseline?	Allocation based on predictable alternation
+2. Deviations from intended interventions	Did participants deviate from the assigned intervention?	Control group received training too
+3. Missing outcome data	Are missing data substantial or related to outcomes?	40% of intervention participants missing
+4. Measurement of outcome	Was the outcome measured appropriately and equally?	Outcome assessor influenced by knowledge of assignment
+5. Selection of reported result	Was the outcome or analysis selected based on results?	Only significant outcomes reported
+
+Risk-of-bias judgment
+For RoB 2, the usual judgments are:
+- Low risk of bias
+- Some concerns
+- High risk of bias
+Do not judge the entire study from only one domain. Follow the tool's signaling questions and algorithms.
+C. Example: how a reviewer records Risk of Bias
+Imagine the RCT article reports random assignment, but does not explain how the random sequence was generated. The outcome was self-reported, participants knew which group they were in, and 15% of the participants did not complete follow-up.
+RoB domain	Reviewer assessment	Reason
+Randomization	Some concerns	Sequence generation insufficiently described
+Deviations	Some concerns	Participants aware of intervention; potential deviations
+Missing data	Some concerns	15% missing; reasons partly unclear
+Outcome measurement	Some concerns	Self-reported outcome, participants unblinded
+Selective reporting	Some concerns	Protocol not available for comparison
+
+Important: These are hypothetical judgments. You cannot assign risk of bias based only on a paper's title or abstract. You need the full methods, results, supplementary material, and sometimes the study protocol.
+
+5. GRADE — Inconsistency, Indirectness, Imprecision, Publication Bias
+These are the main domains you listed. They are part of the GRADE framework for assessing certainty of evidence across studies for each outcome.
+
+GRADE is generally applied to a body of evidence for an outcome, not to an individual article alone.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+A. Risk of Bias
+Question: Are the included studies methodologically trustworthy?
+
+Check:
+- Randomization
+- Allocation concealment
+- Blinding (where relevant)
+- Missing data
+- Measurement methods
+- Selective reporting
+- Confounding in observational studies
+Example
+
+Five RCTs contribute to disaster knowledge outcomes. Three have low risk of bias and two have high risk because of poor randomization and missing outcome data.
+
+Possible GRADE decision: Downgrade one level, depending on the extent of bias and its influence on the overall evidence.
+
+B. Inconsistency (Heterogeneity)
+Question: Are the study results similar to one another, or do they vary substantially?**
+
+Look for:
+- Direction of effects (benefit, no effect, harm)
+- Magnitude of effects
+- Statistical heterogeneity
+- Differences in population, intervention, context, or methods
+- I² statistic
+- Chi-square test
+- Tau²
+Example:
+Study	Effect
+Study A	Large improvement
+Study B	Moderate improvement
+Study C	No improvement
+Study D	Worse outcome
+
+If the findings differ substantially, you need to investigate why.
+Heterogeneity statistics
+Statistic	Meaning
+I²	Percentage of variability in effect estimates attributed to heterogeneity rather than sampling error
+Chi-square (Q)	Statistical test for heterogeneity
+Tau²	Estimated between-study variance in random-effects meta-analysis
+
+Very rough I² interpretation commonly used as a guide:
+I²	Interpretation
+0–40%	May not be important
+30–60%	May represent moderate heterogeneity
+50–90%	May represent substantial heterogeneity
+75–100%	May represent considerable heterogeneity
+
+These ranges overlap deliberately. I² must not be interpreted mechanically; clinical and methodological differences, effect directions, and uncertainty also matter.
+
+Where to find:
+- Meta-analysis output
+- Forest plot
+- Results section
+- Review team's own meta-analysis
+If no meta-analysis is conducted, you can still discuss consistency of findings narratively, but you usually cannot report a pooled I².
+C. Indirectness
+Question: Does the available evidence directly answer your review question?
+
+Check four things:
+- Population: Are the studied participants the same population you care about?
+- Intervention: Is the studied intervention similar to the intervention of interest?
+- Comparator: Is the comparison relevant?
+- Outcome: Is the outcome directly relevant or only a surrogate?
+Example
+
+Review question: Does disaster preparedness training improve emergency preparedness among university students?
+
+Study: Training is delivered to hospital nurses and measures hospital response capacity.
+
+Possible indirectness: The population and outcome are different from your question, so the evidence is indirect.
+
+If your review explicitly includes healthcare professionals, this may no longer be indirect.
+
+Where to find:
+- Methods – Participants
+- Methods – intervention
+- Methods – outcomes
+- Study setting
+- Your review protocol / PICO
+D. Imprecision
+Question: Are the results sufficiently precise to support a conclusion?
+
+Check:
+- Sample size
+- Number of events
+- Confidence interval width
+- Confidence interval crossing no effect
+- Whether the confidence interval includes important benefit and important harm
+- Optimal information size (where appropriate)
+Example 1: Precise estimate
+
+RR = 1.40
+
+95% CI = 1.25–1.58
+
+The confidence interval is relatively narrow and does not cross 1.0. This may be more precise, but certainty still depends on other domains.
+
+Example 2: Imprecise estimate
+
+RR = 1.40
+
+95% CI = 0.65–2.95
+
+This estimate is wide and compatible with different conclusions: possible harm, little or no effect, or substantial benefit. This may warrant downgrading for imprecision.
+
+Where to find:
+- Results table
+- Forest plot
+- Confidence intervals
+- Sample size and event counts
+Do not use the p-value alone to assess imprecision. Confidence intervals are much more informative.
+E. Publication Bias
+Question: Are some study results missing from the available evidence because of how studies were published or reported?
+
+Check:
+- Were small negative studies likely not published?
+- Were only statistically significant outcomes reported?
+- Were studies registered but never published?
+- Is there evidence of selective publication?
+- Is there a suspicious asymmetry in the funnel plot?
+- Are trial registry records and publications inconsistent?
+Methods that may be used:
+- Funnel plot
+- Egger's test (where appropriate)
+- Begg's test (where appropriate)
+- Comparison with trial registrations and protocols
+- Search for unpublished studies, conference abstracts, and grey literature
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+5
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Example:
+Situation	Reviewer interpretation
+Funnel plot appears symmetrical	No clear visual indication of asymmetry; does not prove absence of publication bias
+Funnel plot appears asymmetrical	Possible small-study effects; publication bias is one possible explanation
+Only positive studies found	Potential publication bias concern
+No funnel plot with 3 studies	Usually too few studies for reliable funnel-plot interpretation
+
+In general, funnel-plot-based tests are usually considered when there are at least about 10 studies, and even then their interpretation is cautious.
+
+Where to find:
+- Your systematic search results
+- Trial registries
+- Funnel plots
+- Meta-analysis
+- Published and unpublished records
+Publication bias cannot be reliably assessed from a single article alone.
+
+6. Overall Certainty of Evidence — GRADE
+After assessing the five GRADE domains, you assign an overall certainty rating for each outcome, not one single rating for the entire article or review.
+HIGH
+
+Very confident: the true effect is likely close to the estimated effect.
+
+MODERATE
+
+Moderately confident: the true effect is probably close, but could be meaningfully different.
+
+LOW
+
+Limited confidence: the true effect may be substantially different from the estimate.
+
+VERY LOW
+
+Very little confidence: the true effect is likely substantially different from the estimate.
+
+
+How do you determine certainty?
+For RCT evidence, GRADE generally starts at High certainty and may be downgraded because of:
+- Risk of bias
+- Inconsistency
+- Indirectness
+- Imprecision
+- Publication bias
+For observational evidence, GRADE generally starts at Low certainty, although upgrading can be considered under specific circumstances (such as a large effect, dose-response relationship, or plausible residual confounding reducing the effect).
+Example of GRADE assessment
+Domain	Judgment	Explanation
+Starting certainty	High	Evidence from RCTs
+Risk of bias	Serious	Several studies have methodological concerns
+Inconsistency	Not serious	Results generally consistent
+Indirectness	Not serious	Population and outcome directly match
+Imprecision	Serious	Wide confidence interval
+Publication bias	Undetected	No clear evidence, but assessment limited
+Overall certainty	Low	Downgraded two levels
+
+This is an example only. Your actual GRADE rating should be justified by the evidence.
+
+7. Summary of Findings (SoF) table
+The Summary of Findings table is one of the most important tables in a systematic review.
+
+It provides readers with a concise summary of the main outcomes, the evidence supporting them, the estimated effect, and the certainty of evidence.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Recommended Summary of Findings columns
+Column	What you enter
+Outcome	Main outcome assessed
+Participants / studies	Total number of participants and studies
+Intervention group	Events or outcome data from intervention group
+Comparator group	Events or outcome data from comparator group
+Effect estimate	MD, RR, OR, HR, SMD, etc.
+95% CI	Confidence interval
+Certainty of evidence	High, Moderate, Low, Very Low
+GRADE reasons	Why evidence was downgraded or upgraded
+Plain-language summary	Meaning of the result for readers
+
+Example SoF table
+Fictional data for demonstration only
+Outcome	Participants / Studies	Effect estimate	Certainty	Summary
+Disaster knowledge	400 / 4 studies	MD 3.4 (95% CI 1.2–5.6)	Low	Training may improve knowledge
+Preparedness behavior	350 / 3 studies	RR 1.45 (95% CI 1.10–1.90)	Moderate	Training probably improves preparedness behavior
+Emergency kit ownership	300 / 2 studies	RR 1.20 (95% CI 0.80–1.80)	Very Low	The effect remains uncertain
+
+Notice that the certainty rating is different for each outcome. Knowledge might be supported by low-certainty evidence while behavior might be supported by moderate-certainty evidence.
+
+8. Main Findings / Process — what should this column mean?
+Your heading "Main Findings / Process" is a little unclear. I recommend splitting it into two separate columns.
+Recommended field	What to record	Example
+Main findings	Key results reported by the authors	Knowledge score increased significantly after training
+Process / intervention delivery	How the study or intervention was conducted	4 sessions, 1 hour each, classroom delivery
+Reviewer synthesis	Your combined interpretation across studies	Educational interventions generally improved preparedness knowledge
+
+Do not combine these three because they have different purposes.
+
+Authors' findings: What the study reported.
+
+Process: How the intervention or study was carried out.
+
+Reviewer synthesis: What you conclude after examining multiple studies.
+
+9. Limitations — how to identify and extract them
+Limitations are weaknesses or restrictions that affect how the study results should be interpreted.
+
+You should collect limitations from two sources:
+A. Authors' reported limitations
+Find the section named:
+- Limitations
+- Strengths and limitations
+- Discussion
+- Study limitations
+- Conclusion
+Example:
+The study was conducted at one university, used self-reported questionnaires, and included a relatively small sample. The follow-up period was short.
+
+Record these in your extraction table.
+B. Reviewer's identified limitations
+As a reviewer, you may also identify limitations that the authors did not clearly mention.
+Type of limitation	Example
+Small sample	Only 40 participants
+Selection bias	Participants recruited from a single institution using convenience sampling
+Measurement bias	Unvalidated questionnaire
+Recall bias	Participants asked to recall past disaster experiences
+Social desirability bias	Participants may report better preparedness than actual behavior
+Confounding	Education or previous disaster exposure not controlled
+Short follow-up	Outcomes assessed immediately after training only
+Generalizability	Findings may not apply to other populations or countries
+Missing data	Large proportion of participants not completing assessments
+No control group	Cannot confidently attribute changes to intervention
+
+Keep authors' reported limitations and reviewer-identified limitations separate in your extraction table.
+
+10. Which table columns are missing from your list?
+You have many important fields already. However, for a comprehensive systematic review, I would add the following.
+Recommended additional fields
+Missing field	Why it is important
+Study ID	Makes it easier to track and reference every study
+Author(s)	Identifies the source
+Publication year	Helps assess evidence trends
+Journal	Bibliographic information
+DOI / URL	Allows you to find the article again
+Country	Geographic context
+Study design	Determines how evidence is interpreted and appraised
+Study setting	Hospital, university, community, etc.
+Recruitment method	Helps identify selection bias
+Sample size (total)	Needed for evidence interpretation
+Sample size per group	Needed for intervention comparisons
+Participant characteristics	Population description
+Age range	Adds detail beyond mean age
+Gender / sex distribution	Helps describe the population
+Baseline characteristics	Checks comparability between groups
+Intervention duration	Helps interpret dose of intervention
+Intervention provider	Helps understand how intervention was delivered
+Follow-up duration	Determines whether effects are short-term or long-term
+Outcome definition	Clarifies exactly what was measured
+Measurement tool / instrument	Identifies how outcomes were assessed
+Instrument validity/reliability	Evaluates measurement quality
+Measurement time point	Identifies when outcome was assessed
+Baseline result	Important for comparisons
+Post-intervention result	Main study result
+Change from baseline	Useful for change-score comparisons
+95% confidence interval	Provides precision information
+Number of events	Essential for binary outcomes
+Adjusted/unadjusted effect	Important for observational studies
+Confounding variables	Identifies factors affecting results
+Funding source	Helps identify potential conflicts
+Conflict of interest	Transparency
+Registration / protocol	Helps assess selective reporting
+Authors' conclusion	Captures authors' interpretation
+Reviewer comments	Documents your decision and interpretation
+
+
+11. My recommended master Excel data-extraction workbook
+Rather than putting 40+ columns in one enormous table, I recommend organizing your workbook into four worksheets.
+
+
+
+
+
+
+
+
+
+
+Sheet 1 — Study Characteristics & Data Extraction
+
+Bibliographic details, population, study design, intervention, outcomes, and results.
+
+
+
+
+
+
+
+
+
+
+Sheet 2 — Risk of Bias
+
+Domain-by-domain assessment, judgments, justifications, and supporting page/quote.
+
+
+
+
+
+
+
+
+
+
+Sheet 3 — GRADE & Summary of Findings
+
+Outcome-specific evidence certainty, pooled estimates, heterogeneity, and downgrade reasons.
+
+
+
+
+
+
+
+
+
+
+Sheet 4 — Reviewer's Notes & Limitations
+
+Author limitations, reviewer concerns, interpretation, and evidence gaps.
+Sheet 1 — Master extraction sheet
+This is the primary worksheet where you collect information from each included article.
+
+Recommended columns (copy-ready header)
+
+Study ID
+Author
+Publication Year
+Title
+Journal
+DOI
+Country
+Study Design
+Study Setting
+Study Objective
+Population
+Recruitment Method
+Total Sample Size
+Sample Size - Intervention
+Sample Size - Control
+Mean Age
+Age Range
+Gender / Sex Distribution
+Participant Characteristics
+Inclusion Criteria
+Exclusion Criteria
+Intervention Details
+Intervention Duration
+Intervention Frequency
+Intervention Provider
+Comparator Details
+Control Group Details
+Follow-up Duration
+Outcome
+Outcome Definition
+Outcome Measure / Instrument
+Instrument Validity / Reliability
+Measurement Time Point
+Baseline Results
+Post-intervention Results
+Intervention Group Results
+Control Group Results
+Effect Size
+Effect Size Type
+95% Confidence Interval
+P-value
+Adjusted / Unadjusted
+Confounding Factors
+Main Findings
+Authors' Conclusion
+Funding Source
+Conflict of Interest
+Study Registration / Protocol
+Authors' Limitations
+Reviewer-Identified Limitations
+Extraction Page / Table / Figure
+Reviewer Notes
+
+
+
+Sheet 2 — Risk-of-bias assessment
+
+Study ID
+Study Design
+Risk of Bias Tool
+Domain 1
+Domain 1 Judgment
+Domain 1 Justification
+Domain 2
+Domain 2 Judgment
+Domain 2 Justification
+Domain 3
+Domain 3 Judgment
+Domain 3 Justification
+Domain 4
+Domain 4 Judgment
+Domain 4 Justification
+Domain 5
+Domain 5 Judgment
+Domain 5 Justification
+Overall Risk of Bias
+Supporting Page / Paragraph
+Reviewer Notes
+
+
+
+For RCTs, replace generic domain headings with the specific RoB 2 domains. For other study designs, use the appropriate assessment tool and its own domains.
+Sheet 3 — GRADE & Summary of Findings
+
+Outcome ID
+Outcome Name
+Measurement Instrument
+Time Point
+Number of Studies
+Total Participants
+Intervention Group Results
+Control Group Results
+Effect Measure
+Pooled Effect Estimate
+95% Confidence Interval
+P-value
+Heterogeneity I2
+Heterogeneity Tau2
+Heterogeneity Chi-square
+Risk of Bias Rating
+Risk of Bias Downgrade
+Inconsistency Rating
+Inconsistency Downgrade
+Indirectness Rating
+Indirectness Downgrade
+Imprecision Rating
+Imprecision Downgrade
+Publication Bias Rating
+Publication Bias Downgrade
+Other Upgrade Factors
+Overall Certainty
+Certainty Rating Justification
+Summary of Findings
+Absolute Effect (if applicable)
+Plain Language Interpretation
+
+
+
+Sheet 4 — Limitations and synthesis
+
+Study ID
+Authors' Reported Limitations
+Reviewer-Identified Limitations
+Potential Bias
+Generalizability
+Strengths of Study
+Evidence Gaps
+Reviewer Interpretation
+Contribution to Review Question
+Included in Meta-analysis (Yes/No)
+Reason Not Included in Meta-analysis
+Contribution to Narrative Synthesis
+Final Reviewer Notes
+
+
+
+
+12. How to find this information quickly when reading a PDF
+When you open the full-text PDF, don't read every article line-by-line initially. Use the following order.
+Step 1 — Abstract
+
+Find: objective, design, population, sample size, main findings.
+
+Step 2 — Methods
+
+Find: setting, participants, recruitment, intervention, comparator, instruments, outcomes, statistics.
+
+Step 3 — Table 1 (Characteristics)
+
+Find: age, gender, sample size, baseline characteristics, groups.
+
+Step 4 — Results
+
+Find: outcomes, mean, SD, events, effect sizes, p-values, confidence intervals, attrition.
+
+Step 5 — Figures
+
+Find: forest plots, CONSORT flow diagrams, graphs.
+
+Step 6 — Discussion
+
+Find: interpretation, comparison with other studies, limitations, generalizability.
+
+Step 7 — Supplementary files
+
+Find: questionnaires, protocols, additional analyses, detailed results.
+
+Step 8 — Reviewer assessment
+
+Assess risk of bias and, when appropriate, GRADE certainty using the appropriate methodology.
+
+13. Extraction rules you should follow as a reviewer
+These rules are essential for reliable systematic-review data extraction.
+Rule	What you should do
+Never invent data	If unavailable, write NR (Not reported).
+Not applicable fields	Write NA (Not applicable).
+Use exact data	Preserve the reported mean, SD, CI, and sample size.
+Record units	e.g., 12 points, 6 months, 45%.
+Record time points	Don't mix baseline, post-intervention, and follow-up.
+Separate groups	Extract intervention and control results separately.
+Record adjusted estimates	Identify adjusted OR/RR/HR and the variables adjusted for.
+Preserve original findings	Don't convert an author's interpretation into your own finding.
+Assess bias independently	Risk of bias is your structured reviewer assessment.
+GRADE outcomes separately	Certainty can differ between outcomes within the same review.
+Document decisions	Record page, table, figure, or paragraph location where possible.
+Don't force meta-analysis	Studies may be unsuitable for pooling because of clinical or methodological differences.
+
+14. Which information comes from the article, and which comes from you?
+Extract from the article
+Author-reported information
+- Mean age, sample size, study design
+- Intervention and comparator
+- Outcome measures
+- Results, p-values, confidence intervals
+- Authors' conclusions
+- Authors' reported limitations
+- Funding and conflicts of interest
+  
+  Assess or calculate as a reviewer
+  Reviewer-generated information
+- Risk of bias
+- Effect size (if calculated)
+- Meta-analysis weight
+- Heterogeneity
+- GRADE domains
+- Overall certainty of evidence
+- Reviewer-identified limitations
+- Evidence synthesis and plain-language interpretation
+
+The most important point: Authors do not provide all your systematic-review fields. A research article provides the raw information; you, as the systematic reviewer, extract, calculate, assess, and synthesize it. You must always distinguish between what the authors reported and what your review team independently assessed.
+
+For your systematic review workflow, I can next create this as a ready-to-use Excel workbook with all four sheets, dropdown judgments (Low/Some concerns/High, and GRADE High/Moderate/Low/Very Low), automatic formatting, and reviewer-extraction columns.

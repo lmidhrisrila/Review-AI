@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Global sleek scrollbar defaults */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+  border: 1px solid #ffffff;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+}
+
+/* Always-visible, high-contrast side scrollbar for titles in Title Screening and Full-Text PDF */
+.titles-side-scrollbar {
+  overflow-y: scroll !important;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #0f766e #e2e8f0;
+}
+
+.titles-side-scrollbar::-webkit-scrollbar {
+  width: 12px !important;
+  height: 12px !important;
+  display: block !important;
+}
+
+.titles-side-scrollbar::-webkit-scrollbar-track {
+  background: #f1f5f9 !important;
+  border-left: 1px solid #cbd5e1 !important;
+}
+
+.titles-side-scrollbar::-webkit-scrollbar-thumb {
+  background: #0f766e !important;
+  border-radius: 6px !important;
+  border: 2px solid #f1f5f9 !important;
+  min-height: 40px !important;
+}
+
+.titles-side-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #115e59 !important;
+}
+
+.titles-side-scrollbar::-webkit-scrollbar-thumb:active {
+  background: #042f2e !important;
+}
+
+/* Always-visible 2D side + bottom scrollbar for Structured Tables */
+.table-scroll-viewport {
+  overflow-x: scroll !important;
+  overflow-y: scroll !important;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: #0f766e #e2e8f0;
+}
+
+.table-scroll-viewport::-webkit-scrollbar {
+  width: 13px !important;
+  height: 13px !important;
+  display: block !important;
+}
+
+.table-scroll-viewport::-webkit-scrollbar-track {
+  background: #e2e8f0 !important;
+}
+
+.table-scroll-viewport::-webkit-scrollbar-thumb {
+  background: #0f766e !important;
+  border-radius: 6px !important;
+  border: 2px solid #e2e8f0 !important;
+  min-height: 40px !important;
+  min-width: 48px !important;
+}
+
+.table-scroll-viewport::-webkit-scrollbar-thumb:hover {
+  background: #115e59 !important;
+}
+

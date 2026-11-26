@@ -1,0 +1,8 @@
+{
+  "name": "SysEvidence AI - Systematic Review & Synthesis Platform",
+  "description": "Cochrane and PRISMA-compliant AI systematic review assistant with interactive multi-table synthesis, visual PDF reader, and side-scroll title screening.",
+  "version": "1.0.0",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
