@@ -1,52 +1,215 @@
 import * as XLSX from 'xlsx';
 import { Study } from '../types/review';
 
-export function parseRisFormat(content: string, defaultSource: string = 'RIS Import'): Study[] {
-  const records = content.split(/(?:^|\n)ER\s*-/m).map((r) => r.trim()).filter(Boolean);
-  const studies: Study[] = [];
+export function isMedlineNbibContent(content: string): boolean {
+  const sample = content
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .slice(0, 16000);
 
-  records.forEach((rec, idx) => {
-    let title = '';
+  // RIS files use TY  - and/or ER  - record delimiters; never misroute RIS to NBIB
+  if (/^TY\s*-/m.test(sample) || /^ER\s*-/m.test(sample)) {
+    return false;
+  }
+
+  return /^PMID\s*[-:]/m.test(sample) || /^(?:FAU|OWN|STAT|DCOM|LR)\s*-/m.test(sample);
+}
+
+function cleanExtractedDoi(raw?: string): string {
+  if (!raw) return '';
+  let clean = raw.trim();
+  clean = clean
+    .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')
+    .replace(/^doi:\s*/i, '')
+    .replace(/[\s.,;>)\]]+$/, '')
+    .trim();
+  const match = clean.match(/\b(10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+)\b/i);
+  return match ? match[1].replace(/[.,;>)\]]+$/, '') : '';
+}
+
+export function parseRisFormat(content: string, defaultSource: string = 'RIS Import'): Study[] {
+  const normalized = content
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n');
+
+  const hasErMarkers = /^\s*ER\s*-/m.test(normalized);
+  const rawBlocks = hasErMarkers
+    ? normalized.split(/^\s*ER\s*-[^\n]*(?:\n|$)/m)
+    : normalized.split(/(?=^\s*TY\s*-)/m);
+
+  // Safeguard: if any chunk still contains multiple TY  - headers (e.g., missing ER  -), split on TY  -
+  const records: string[] = [];
+  for (let i = 0; i < rawBlocks.length; i++) {
+    const block = rawBlocks[i].trim();
+    if (!block) continue;
+    const tyMatches = block.match(/^\s*TY\s*-/gm);
+    if (tyMatches && tyMatches.length > 1) {
+      const subBlocks = block.split(/(?=^\s*TY\s*-)/m);
+      for (let j = 0; j < subBlocks.length; j++) {
+        const sub = subBlocks[j].trim();
+        if (sub) records.push(sub);
+      }
+    } else {
+      records.push(block);
+    }
+  }
+
+  const studies: Study[] = [];
+  const baseTs = Date.now();
+  const isGenericDefault = /^(RIS Citation|Imported Citation|RIS Import)$/i.test(defaultSource.trim());
+
+  for (let idx = 0; idx < records.length; idx++) {
+    const rec = records[idx];
+    let ti = '';
+    let t1 = '';
+    let st = '';
+    let bt = '';
     const authors: string[] = [];
-    let year = 2024;
-    let journal = '';
-    let abstract = '';
+    let pyYear: number | null = null;
+    let y1Year: number | null = null;
+    let jf = '';
+    let jo = '';
+    let t2 = '';
+    let ja = '';
+    let j2 = '';
+    let ab = '';
+    let n2 = '';
     let doi = '';
+    let pmid = '';
     let dbTag = '';
+    let ur = '';
+    let n1 = '';
+    let currentTag = '';
 
     const lines = rec.split('\n');
-    for (const line of lines) {
-      const match = line.match(/^([A-Z0-9]{2})\s*-\s*(.*)$/);
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li];
+      // Standard RIS tag line: 2 uppercase alphanumeric chars, whitespace, hyphen, optional value
+      // (Also supports known zero-space tags like TY- JOUR while never matching hyphenated words like "30-day")
+      const match =
+        line.match(/^\s*([A-Z0-9]{2})(?:\s{2,}-\s*(.*)|\s+-(?:\s+(.*)|\s*))$/) ||
+        line.match(
+          /^\s*(TY|TI|T1|ST|BT|AU|A1|PY|Y1|DA|JF|JO|JA|J2|T2|AB|N2|DO|DB|DP|UR|N1|PM|L3|M3|KW|SN|VL|IS|SP|EP)-\s*(.*)$/
+        );
       if (match) {
         const tag = match[1];
-        const val = match[2].trim();
-        if (tag === 'TI' || tag === 'T1') title = val;
-        else if (tag === 'AU' || tag === 'A1') authors.push(val);
-        else if (tag === 'PY' || tag === 'Y1') {
-          const y = parseInt(val.slice(0, 4), 10);
-          if (!isNaN(y)) year = y;
-        } else if (tag === 'JO' || tag === 'JF' || tag === 'JA' || tag === 'T2') journal = val;
-        else if (tag === 'AB' || tag === 'N2') abstract = val;
-        else if (tag === 'DO') doi = val;
-        else if (tag === 'DB' && val) dbTag = val;
+        const val = (match[2] ?? match[3] ?? '').trim();
+        currentTag = tag;
+
+        if (tag === 'TI') {
+          ti = ti ? `${ti} ${val}` : val;
+        } else if (tag === 'T1') {
+          t1 = t1 ? `${t1} ${val}` : val;
+        } else if (tag === 'ST') {
+          st = st ? `${st} ${val}` : val;
+        } else if (tag === 'BT') {
+          bt = bt ? `${bt} ${val}` : val;
+        } else if (tag === 'AU' || tag === 'A1') {
+          if (val) authors.push(val);
+        } else if (tag === 'PY') {
+          const yMatch = val.match(/\b(18\d{2}|19\d{2}|20\d{2}|2100)\b/);
+          if (yMatch) pyYear = parseInt(yMatch[1], 10);
+        } else if ((tag === 'Y1' || tag === 'DA') && y1Year === null) {
+          const yMatch = val.match(/\b(18\d{2}|19\d{2}|20\d{2}|2100)\b/);
+          if (yMatch) y1Year = parseInt(yMatch[1], 10);
+        } else if (tag === 'JF') {
+          jf = jf ? `${jf} ${val}` : val;
+        } else if (tag === 'JO') {
+          jo = jo ? `${jo} ${val}` : val;
+        } else if (tag === 'T2') {
+          t2 = t2 ? `${t2} ${val}` : val;
+        } else if (tag === 'JA') {
+          ja = ja ? `${ja} ${val}` : val;
+        } else if (tag === 'J2') {
+          j2 = j2 ? `${j2} ${val}` : val;
+        } else if (tag === 'AB') {
+          ab = ab ? `${ab} ${val}` : val;
+        } else if (tag === 'N2') {
+          n2 = n2 ? `${n2} ${val}` : val;
+        } else if (tag === 'DO') {
+          if (!doi && val) {
+            doi = cleanExtractedDoi(val) || val;
+          }
+        } else if (tag === 'PM') {
+          const pmMatch = val.match(/\b(\d{4,12})\b/);
+          if (pmMatch) pmid = pmMatch[1];
+        } else if ((tag === 'DB' || tag === 'DP') && val && !dbTag) {
+          dbTag = val;
+        } else if (tag === 'UR' && val) {
+          ur = ur ? `${ur} ${val}` : val;
+          if (!doi && /doi\.org|10\.\d{4,9}\//i.test(val)) {
+            doi = cleanExtractedDoi(val);
+          }
+        } else if ((tag === 'L3' || tag === 'M3') && val && !doi) {
+          doi = cleanExtractedDoi(val);
+        } else if (tag === 'N1' && val) {
+          n1 = n1 ? `${n1} ${val}` : val;
+          if (!pmid) {
+            const pmNote = val.match(/PubMed\s*ID\s*:\s*(\d{4,12})/i);
+            if (pmNote) pmid = pmNote[1];
+          }
+          if (!doi) {
+            const doiNote = val.match(/\bdoi\s*:\s*(10\.\d{4,9}\/[^\s;]+)/i);
+            if (doiNote) doi = cleanExtractedDoi(doiNote[1]);
+          }
+        }
+      } else if (currentTag) {
+        const continuation = line.trim();
+        if (!continuation) continue;
+        if (currentTag === 'TI') ti = `${ti} ${continuation}`.trim();
+        else if (currentTag === 'T1') t1 = `${t1} ${continuation}`.trim();
+        else if (currentTag === 'ST') st = `${st} ${continuation}`.trim();
+        else if (currentTag === 'BT') bt = `${bt} ${continuation}`.trim();
+        else if (currentTag === 'AB') ab = `${ab} ${continuation}`.trim();
+        else if (currentTag === 'N2') n2 = `${n2} ${continuation}`.trim();
+        else if (currentTag === 'JF') jf = `${jf} ${continuation}`.trim();
+        else if (currentTag === 'JO') jo = `${jo} ${continuation}`.trim();
+        else if (currentTag === 'T2') t2 = `${t2} ${continuation}`.trim();
+        else if (currentTag === 'JA') ja = `${ja} ${continuation}`.trim();
+        else if (currentTag === 'J2') j2 = `${j2} ${continuation}`.trim();
+        else if (currentTag === 'N1') {
+          n1 = `${n1} ${continuation}`.trim();
+          if (!pmid) {
+            const pmNote = continuation.match(/PubMed\s*ID\s*:\s*(\d{4,12})/i);
+            if (pmNote) pmid = pmNote[1];
+          }
+        }
       }
     }
 
-    if (title || abstract) {
+    const title = (ti || t1 || st || bt).trim();
+    const abstract = (ab || n2).trim();
+    const journal = (jf || jo || t2 || ja || j2).trim();
+    const year = pyYear || y1Year || 2024;
+
+    if (!dbTag && isGenericDefault) {
+      if (
+        /scopus\.com/i.test(ur) ||
+        /\bSource:\s*Scopus\b/i.test(n1) ||
+        (/\bExport Date:/i.test(n1) && /\bCited By:/i.test(n1))
+      ) {
+        dbTag = 'Scopus';
+      }
+    }
+
+    if (title || abstract || doi) {
       studies.push({
-        id: `study-${Date.now()}-${idx + 1}-${Math.random().toString(36).slice(2, 7)}`,
+        id: `study-${baseTs}-${idx + 1}-${Math.random().toString(36).slice(2, 7)}`,
         title: title || `Untitled Study #${idx + 1}`,
         authors: authors.length > 0 ? authors.join(', ') : 'Not reported',
         year,
-        journal: journal || 'Journal of Hospital Medicine',
+        journal: journal || 'Imported Journal',
         abstract: abstract || 'No abstract available for this record.',
         doi: doi || undefined,
+        pmid: pmid || undefined,
         databaseSource: dbTag || defaultSource,
         screeningStatus: 'UNSCREENED',
         fullTextStatus: 'PENDING_UPLOAD',
       });
     }
-  });
+  }
 
   return studies;
 }

@@ -1,4 +1,5 @@
 import { Study, ObjectiveQuestion } from '../types/review';
+import { classifyFullTextStudy, hasStudyFullText } from './fullTextHelpers';
 
 export function exportToCsv(studies: Study[], objectiveQuestions: ObjectiveQuestion[], filename: string = 'evidenceflow_extraction_summary.csv') {
   const escapeCsv = (str: any) => {
@@ -218,20 +219,35 @@ export function exportCitationsToRis(studies: Study[], filename: string = 'citat
       .map((a) => `AU  - ${a}`)
       .join('\n');
 
+    const cleanAbstract = (s.abstract || '').replace(/\r?\n+/g, ' ').trim();
+    const hasPdf = hasStudyFullText(s);
+    const classified = classifyFullTextStudy(s);
+    const ftDecision =
+      classified.category === 'INCLUDED'
+        ? 'Included'
+        : classified.category === 'EXCLUDED_EXPLICIT'
+        ? 'Excluded'
+        : 'PDF Not Attached';
+
     const lines = [
       'TY  - JOUR',
-      `TI  - ${s.title}`,
+      `TI  - ${(s.title || '').replace(/\r?\n+/g, ' ').trim()}`,
       authorLines || `AU  - ${s.authors || 'Unknown'}`,
       s.year ? `PY  - ${s.year}` : '',
       s.year ? `Y1  - ${s.year}` : '',
       s.journal ? `JF  - ${s.journal}` : '',
       s.journal ? `JO  - ${s.journal}` : '',
       s.doi ? `DO  - ${s.doi}` : '',
-      s.pmid ? `PMID  - ${s.pmid}` : '',
-      s.abstract ? `AB  - ${s.abstract}` : '',
+      s.pmid ? `PM  - ${s.pmid}` : '',
+      s.fullTextLandingUrl ? `UR  - ${s.fullTextLandingUrl}` : s.doi ? `UR  - https://doi.org/${s.doi}` : '',
+      s.fullTextSourceUrl ? `L1  - ${s.fullTextSourceUrl}` : '',
+      cleanAbstract ? `AB  - ${cleanAbstract}` : '',
       s.databaseSource ? `DB  - ${s.databaseSource}` : '',
       s.screeningStatus ? `C1  - Screening Status: ${s.screeningStatus}` : '',
-      s.screeningReason ? `C2  - Exclusion Reason: ${s.screeningReason}` : '',
+      s.screeningReason ? `C2  - Screening Reason: ${s.screeningReason}` : '',
+      `C3  - Full-Text Decision: ${ftDecision}`,
+      `C4  - PDF Attached: ${hasPdf ? 'Yes' : 'No'}${s.fullTextFileName ? ` (${s.fullTextFileName})` : ''}`,
+      classified.reason ? `N1  - Full-Text Reason: ${classified.reason.replace(/\r?\n+/g, ' ')}` : '',
       'ER  -',
     ].filter(Boolean);
 
@@ -286,12 +302,17 @@ export function exportCitationsToNbib(studies: Study[], filename: string = 'cita
  * Citation Export to BibTeX format (.bib) for LaTeX, Overleaf, JabRef
  */
 export function exportCitationsToBibTeX(studies: Study[], filename: string = 'citations.bib') {
-  const bibEntries = studies.map((s) => {
+  const usedKeys = new Set<string>();
+  const bibEntries = studies.map((s, idx) => {
     const firstAuthor = (s.authors || 'Study')
       .split(/[;,]/)[0]
       .replace(/[^a-zA-Z]/g, '')
       .toLowerCase() || 'ref';
-    const citeKey = `${firstAuthor}${s.year || 2026}_${s.id.replace(/[^a-zA-Z0-9]/g, '_')}`;
+    let citeKey = `${firstAuthor}${s.year || 2026}_${s.id.replace(/[^a-zA-Z0-9]/g, '_') || idx + 1}`;
+    if (usedKeys.has(citeKey)) {
+      citeKey = `${citeKey}_${idx + 1}`;
+    }
+    usedKeys.add(citeKey);
 
     const bibAuthors = (s.authors || 'Unknown')
       .split(/[;,]\s*/)
@@ -299,7 +320,23 @@ export function exportCitationsToBibTeX(studies: Study[], filename: string = 'ci
       .filter(Boolean)
       .join(' and ');
 
-    const escapeBib = (str: string) => str.replace(/[{}]/g, '');
+    const escapeBib = (str: string) => str.replace(/[{}]/g, '').replace(/\r?\n+/g, ' ').trim();
+    const hasPdf = hasStudyFullText(s);
+    const classified = classifyFullTextStudy(s);
+    const ftDecision =
+      classified.category === 'INCLUDED'
+        ? 'Included'
+        : classified.category === 'EXCLUDED_EXPLICIT'
+        ? 'Excluded'
+        : 'PDF Not Attached';
+    const noteParts = [
+      s.databaseSource ? `Source: ${escapeBib(s.databaseSource)}` : '',
+      `Full-Text: ${ftDecision}`,
+      `PDF Attached: ${hasPdf ? 'Yes' : 'No'}`,
+      classified.reason ? `Reason: ${escapeBib(classified.reason)}` : '',
+    ].filter(Boolean);
+
+    const resolvedUrl = s.fullTextLandingUrl || (s.doi ? `https://doi.org/${s.doi}` : '');
 
     const lines = [
       `@article{${citeKey},`,
@@ -307,10 +344,12 @@ export function exportCitationsToBibTeX(studies: Study[], filename: string = 'ci
       `  author = {${escapeBib(bibAuthors)}},`,
       s.journal ? `  journal = {${escapeBib(s.journal)}},` : '',
       s.year ? `  year = {${s.year}},` : '',
-      s.doi ? `  doi = {${s.doi}},` : '',
-      s.pmid ? `  pmid = {${s.pmid}},` : '',
+      s.doi ? `  doi = {${escapeBib(s.doi)}},` : '',
+      s.pmid ? `  pmid = {${escapeBib(s.pmid)}},` : '',
+      resolvedUrl ? `  url = {${escapeBib(resolvedUrl)}},` : '',
+      s.fullTextFileName ? `  file = {${escapeBib(s.fullTextFileName)}},` : '',
       s.abstract ? `  abstract = {${escapeBib(s.abstract)}},` : '',
-      s.databaseSource ? `  note = {Source: ${escapeBib(s.databaseSource)}},` : '',
+      noteParts.length > 0 ? `  note = {${noteParts.join('; ')}},` : '',
       `}`,
     ].filter(Boolean);
 
@@ -580,4 +619,234 @@ export async function exportMasterWorkbookXlsx(
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+interface FullTextMetadataRow {
+  recordId: string;
+  title: string;
+  authors: string;
+  year: string;
+  journal: string;
+  doi: string;
+  pmid: string;
+  databaseSource: string;
+  stage1Decision: string;
+  stage1Reason: string;
+  fullTextDecision: string;
+  fullTextStatus: string;
+  fullTextCode: string;
+  fullTextReason: string;
+  pdfAttached: string;
+  pdfFileName: string;
+  pdfPageCount: string;
+  pdfSourceType: string;
+  pdfSourceUrl: string;
+  landingPageUrl: string;
+  aiRecommendation: string;
+  aiConfidence: string;
+  aiRationale: string;
+  reviewerNotes: string;
+  abstract: string;
+}
+
+function buildFullTextMetadataRows(studies: Study[]): FullTextMetadataRow[] {
+  return studies.map((s, idx) => {
+    const hasPdf = hasStudyFullText(s);
+    const classified = classifyFullTextStudy(s);
+    const ftAi = s.fullTextAiScreening;
+
+    const fullTextDecision =
+      classified.category === 'INCLUDED'
+        ? 'Included'
+        : classified.category === 'EXCLUDED_EXPLICIT'
+        ? 'Excluded'
+        : 'PDF Not Attached';
+
+    const fullTextCode =
+      classified.category === 'INCLUDED'
+        ? 'INCLUDED'
+        : classified.category === 'EXCLUDED_EXPLICIT'
+        ? s.fullTextExclusionCode || ftAi?.exclusionCode || 'EXCL'
+        : s.fullTextExclusionCode || 'NO_PDF';
+
+    return {
+      recordId: s.id || `REC-${idx + 1}`,
+      title: s.title || '',
+      authors: s.authors || '',
+      year: s.year ? String(s.year) : '',
+      journal: s.journal || '',
+      doi: s.doi || '',
+      pmid: s.pmid || '',
+      databaseSource: s.databaseSource || '',
+      stage1Decision: s.screeningStatus || '',
+      stage1Reason: s.inclusionReason || s.screeningReason || '',
+      fullTextDecision,
+      fullTextStatus: s.fullTextStatus || '',
+      fullTextCode,
+      fullTextReason: classified.reason || s.fullTextInclusionReason || s.fullTextExclusionReason || '',
+      pdfAttached: hasPdf ? 'Yes' : 'No',
+      pdfFileName: s.fullTextFileName || '',
+      pdfPageCount: s.fullTextPageCount ? String(s.fullTextPageCount) : '',
+      pdfSourceType: s.fullTextSourceType || '',
+      pdfSourceUrl: s.fullTextSourceUrl || '',
+      landingPageUrl: s.fullTextLandingUrl || (s.doi ? `https://doi.org/${s.doi}` : ''),
+      aiRecommendation: ftAi?.recommendation || ftAi?.decisionLabel || '',
+      aiConfidence: typeof ftAi?.confidence === 'number' ? String(ftAi.confidence) : '',
+      aiRationale: ftAi?.rationale || '',
+      reviewerNotes: s.screeningNotes || '',
+      abstract: s.abstract || '',
+    };
+  });
+}
+
+const FULLTEXT_METADATA_COLUMNS: Array<{ key: keyof FullTextMetadataRow; header: string; width: number }> = [
+  { key: 'recordId', header: 'Record ID', width: 20 },
+  { key: 'title', header: 'Title', width: 42 },
+  { key: 'authors', header: 'Authors', width: 30 },
+  { key: 'year', header: 'Year', width: 10 },
+  { key: 'journal', header: 'Journal', width: 28 },
+  { key: 'doi', header: 'DOI', width: 26 },
+  { key: 'pmid', header: 'PMID', width: 14 },
+  { key: 'databaseSource', header: 'Database Source', width: 18 },
+  { key: 'stage1Decision', header: 'Stage 1 Decision', width: 18 },
+  { key: 'stage1Reason', header: 'Stage 1 Reason', width: 26 },
+  { key: 'fullTextDecision', header: 'Full-Text Decision', width: 18 },
+  { key: 'fullTextStatus', header: 'Full-Text Status', width: 22 },
+  { key: 'fullTextCode', header: 'Code', width: 14 },
+  { key: 'fullTextReason', header: 'Full-Text Reason', width: 32 },
+  { key: 'pdfAttached', header: 'PDF Attached', width: 14 },
+  { key: 'pdfFileName', header: 'PDF File Name', width: 28 },
+  { key: 'pdfPageCount', header: 'PDF Pages', width: 12 },
+  { key: 'pdfSourceType', header: 'PDF Source Type', width: 16 },
+  { key: 'pdfSourceUrl', header: 'PDF Source URL', width: 32 },
+  { key: 'landingPageUrl', header: 'Article Webpage URL', width: 32 },
+  { key: 'aiRecommendation', header: 'AI Recommendation', width: 18 },
+  { key: 'aiConfidence', header: 'AI Confidence (%)', width: 16 },
+  { key: 'aiRationale', header: 'AI Rationale', width: 38 },
+  { key: 'reviewerNotes', header: 'Reviewer Notes', width: 28 },
+  { key: 'abstract', header: 'Abstract', width: 48 },
+];
+
+export function exportFullTextMetadataToCsv(
+  studies: Study[],
+  filename: string = 'fulltext_pdf_metadata.csv'
+) {
+  const escapeCsv = (val: string) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const rows = buildFullTextMetadataRows(studies);
+  const headerLine = FULLTEXT_METADATA_COLUMNS.map((c) => escapeCsv(c.header)).join(',');
+  const dataLines = rows.map((row) =>
+    FULLTEXT_METADATA_COLUMNS.map((c) => escapeCsv(row[c.key])).join(',')
+  );
+
+  // Prefix UTF-8 BOM so Excel preserves Unicode characters cleanly
+  downloadBlob('\uFEFF' + [headerLine, ...dataLines].join('\r\n'), 'text/csv;charset=utf-8;', filename);
+}
+
+export async function exportFullTextMetadataToXlsx(
+  studies: Study[],
+  filename: string = 'fulltext_pdf_metadata.xlsx'
+) {
+  const ExcelJS = (await import('exceljs')).default;
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'SysEvidence AI';
+  workbook.created = new Date();
+
+  const ws = workbook.addWorksheet('Full-Text & PDF Metadata', {
+    views: [{ state: 'frozen', ySplit: 1, xSplit: 2 }],
+  });
+
+  ws.columns = FULLTEXT_METADATA_COLUMNS.map((c) => ({
+    header: c.header,
+    key: c.key,
+    width: c.width,
+  }));
+
+  const headerRow = ws.getRow(1);
+  headerRow.height = 28;
+  headerRow.eachCell((cell) => {
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } };
+    cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+  });
+
+  const rows = buildFullTextMetadataRows(studies);
+  rows.forEach((rowObj, idx) => {
+    const excelRow = ws.addRow(rowObj);
+    excelRow.height = 30;
+    excelRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+      const colKey = FULLTEXT_METADATA_COLUMNS[colNumber - 1]?.key;
+      const val = String(cell.value ?? '');
+      cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF1E293B' } };
+      cell.alignment = { vertical: 'top', horizontal: 'left', wrapText: true };
+      cell.border = {
+        bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+        right: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+      };
+
+      if (idx % 2 === 1) {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+      }
+
+      if (colKey === 'fullTextDecision') {
+        if (val === 'Included') {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD1FAE5' } };
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF065F46' } };
+        } else if (val === 'Excluded') {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF991B1B' } };
+        } else {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
+        }
+      } else if (colKey === 'pdfAttached') {
+        if (val === 'Yes') {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFCCFBF1' } };
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF115E59' } };
+        } else {
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFB45309' } };
+        }
+      }
+    });
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export async function exportFullTextMetadataByFormat(
+  studies: Study[],
+  format: 'ris' | 'csv' | 'xlsx' | 'bib',
+  filenamePrefix: string
+): Promise<string> {
+  const cleanPrefix =
+    filenamePrefix.replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'fulltext_metadata';
+  const fileName = `${cleanPrefix}.${format}`;
+
+  switch (format) {
+    case 'ris':
+      exportCitationsToRis(studies, fileName);
+      break;
+    case 'csv':
+      exportFullTextMetadataToCsv(studies, fileName);
+      break;
+    case 'xlsx':
+      await exportFullTextMetadataToXlsx(studies, fileName);
+      break;
+    case 'bib':
+      exportCitationsToBibTeX(studies, fileName);
+      break;
+  }
+
+  return fileName;
+}
+
 

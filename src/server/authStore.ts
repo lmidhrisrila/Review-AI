@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AppUser, UserRole } from '../types/user';
+import type { AppUser, UserRole } from '../types/user.ts';
 
 export interface StoredAuthUser extends AppUser {
   passwordHash: string;

@@ -22,6 +22,9 @@ import {
   Download,
   AlertCircle,
   Globe,
+  ChevronDown,
+  FileSpreadsheet,
+  Code2,
 } from 'lucide-react';
 import { ReviewProject, Study, AiScreeningResult } from '../types/review';
 import {
@@ -37,7 +40,7 @@ import {
   mergeInclusionKeywordGroups,
   resolveBooleanKeywordGroups,
 } from '../utils/keywordMatcher';
-import { exportFullTextScreeningLogCsv } from '../utils/exportUtils';
+import { exportFullTextScreeningLogCsv, exportFullTextMetadataByFormat } from '../utils/exportUtils';
 import { hasStudyPdfBytes, setStudyPdfBytes } from '../utils/pdfBinaryCache';
 import {
   classifyFullTextStudy,
@@ -123,6 +126,10 @@ export const FullTextExtractionView: React.FC<FullTextExtractionViewProps> = ({
   const [isBatchAiScreening, setIsBatchAiScreening] = useState(false);
   const [isBulkDownloadingPdfs, setIsBulkDownloadingPdfs] = useState(false);
   const [bulkDownloadProgress, setBulkDownloadProgress] = useState<{ current: number; total: number } | null>(null);
+  const [isMetadataExportOpen, setIsMetadataExportOpen] = useState(false);
+  const [isExportingMetadata, setIsExportingMetadata] = useState(false);
+  const [metadataExportScope, setMetadataExportScope] = useState<'all' | 'filtered' | 'included'>('all');
+  const metadataMenuRef = useRef<HTMLDivElement | null>(null);
   const [pdfRefreshKey, setPdfRefreshKey] = useState(0);
   const [quickGroupAInput, setQuickGroupAInput] = useState('');
   const [quickGroupBInput, setQuickGroupBInput] = useState('');
@@ -154,6 +161,17 @@ export const FullTextExtractionView: React.FC<FullTextExtractionViewProps> = ({
   );
 
   const listContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isMetadataExportOpen) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (metadataMenuRef.current && !metadataMenuRef.current.contains(e.target as Node)) {
+        setIsMetadataExportOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [isMetadataExportOpen]);
 
   const allInclusionReasons = useMemo(
     () =>
@@ -927,6 +945,43 @@ export const FullTextExtractionView: React.FC<FullTextExtractionViewProps> = ({
     }
   };
 
+  const handleBulkDownloadMetadata = async (format: 'ris' | 'csv' | 'xlsx' | 'bib') => {
+    const targets =
+      metadataExportScope === 'included'
+        ? includedFullTextStudies
+        : metadataExportScope === 'filtered'
+        ? filteredStudies
+        : eligibleStudies;
+
+    if (targets.length === 0) {
+      triggerToast('No studies available in the selected Full-Text & PDF scope to export.');
+      return;
+    }
+
+    setIsExportingMetadata(true);
+    try {
+      const scopeLabel =
+        metadataExportScope === 'included'
+          ? 'Included'
+          : metadataExportScope === 'filtered'
+          ? 'Filtered'
+          : 'All_FullText';
+      const fileName = await exportFullTextMetadataByFormat(
+        targets,
+        format,
+        `${project.title || 'Systematic_Review'}_${scopeLabel}_Metadata`
+      );
+      setIsMetadataExportOpen(false);
+      triggerToast(`Downloaded metadata for ${targets.length} study record(s) as ${fileName}.`);
+    } catch (err) {
+      triggerToast(
+        `Failed to export metadata: ${err instanceof Error ? err.message : 'Unexpected error'}`
+      );
+    } finally {
+      setIsExportingMetadata(false);
+    }
+  };
+
   // Empty gate if Stage 1 has zero INCLUDED records
   if (eligibleStudies.length === 0) {
     return (
@@ -1067,7 +1122,121 @@ export const FullTextExtractionView: React.FC<FullTextExtractionViewProps> = ({
           </label>
         </div>
 
-        <div className="flex items-center space-x-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {/* Bulk Download All Full-Text & PDF Metadata (RIS, CSV, XLSX, BIB) */}
+          <div className="relative" ref={metadataMenuRef}>
+            <button
+              type="button"
+              onClick={() => setIsMetadataExportOpen((prev) => !prev)}
+              disabled={isExportingMetadata || eligibleStudies.length === 0}
+              className="flex items-center space-x-1.5 px-3 py-1 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold shadow-xs cursor-pointer transition-all disabled:opacity-50"
+              title="Bulk download Full Text & PDF metadata as RIS, CSV, Excel (.xlsx), or BibTeX (.bib)"
+            >
+              <Download className="w-3.5 h-3.5 text-indigo-200" />
+              <span>
+                {isExportingMetadata
+                  ? 'Exporting...'
+                  : `Bulk Download Metadata (${eligibleStudies.length})`}
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-indigo-200" />
+            </button>
+
+            {isMetadataExportOpen && (
+              <div className="absolute right-0 top-full mt-1.5 w-64 bg-white border border-slate-200 shadow-xl rounded-xl p-2 z-50 space-y-2">
+                <div className="space-y-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1.5">
+                    Records to Export
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => setMetadataExportScope('all')}
+                      className={`px-1.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+                        metadataExportScope === 'all'
+                          ? 'bg-indigo-700 text-white'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      All ({eligibleStudies.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMetadataExportScope('filtered')}
+                      className={`px-1.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+                        metadataExportScope === 'filtered'
+                          ? 'bg-indigo-700 text-white'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      View ({filteredStudies.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMetadataExportScope('included')}
+                      className={`px-1.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
+                        metadataExportScope === 'included'
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                      }`}
+                    >
+                      Incl. ({includedFullTextStudies.length})
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 pt-1.5 space-y-0.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1.5 pb-0.5">
+                    Download Format
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleBulkDownloadMetadata('ris')}
+                    className="w-full flex items-center justify-between px-2 py-1.5 hover:bg-indigo-50 rounded-lg text-xs font-semibold text-slate-700 hover:text-indigo-900 cursor-pointer"
+                  >
+                    <span className="flex items-center space-x-2">
+                      <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
+                      <span>RIS (.ris)</span>
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-400">EndNote/Zotero</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleBulkDownloadMetadata('csv')}
+                    className="w-full flex items-center justify-between px-2 py-1.5 hover:bg-emerald-50 rounded-lg text-xs font-semibold text-slate-700 hover:text-emerald-900 cursor-pointer"
+                  >
+                    <span className="flex items-center space-x-2">
+                      <FileText className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>CSV (.csv)</span>
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-400">All columns</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleBulkDownloadMetadata('xlsx')}
+                    className="w-full flex items-center justify-between px-2 py-1.5 hover:bg-teal-50 rounded-lg text-xs font-semibold text-slate-700 hover:text-teal-900 cursor-pointer"
+                  >
+                    <span className="flex items-center space-x-2">
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-teal-600" />
+                      <span>Excel (.xlsx)</span>
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-400">Formatted sheet</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleBulkDownloadMetadata('bib')}
+                    className="w-full flex items-center justify-between px-2 py-1.5 hover:bg-amber-50 rounded-lg text-xs font-semibold text-slate-700 hover:text-amber-900 cursor-pointer"
+                  >
+                    <span className="flex items-center space-x-2">
+                      <Code2 className="w-3.5 h-3.5 text-amber-600" />
+                      <span>BibTeX (.bib)</span>
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-400">LaTeX/JabRef</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Single-click Bulk Download all Included PDFs as ZIP */}
           <button
             type="button"

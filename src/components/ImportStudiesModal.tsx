@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { UploadCloud, X, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Study } from '../types/review';
-import { parseRisFormat, parseBibTeXFormat, parseCsvFormat, parseExcelFormat, parseNbibFormat } from '../utils/risParser';
+import { parseRisFormat, parseBibTeXFormat, parseCsvFormat, parseExcelFormat, parseNbibFormat, isMedlineNbibContent } from '../utils/risParser';
 
 interface ImportStudiesModalProps {
   isOpen: boolean;
@@ -21,14 +21,15 @@ export const ImportStudiesModal: React.FC<ImportStudiesModalProps> = ({
   if (!isOpen) return null;
 
   const handleFileUpload = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+    const fileArray = files ? Array.from(files) : [];
+    if (fileArray.length === 0) return;
     setError(null);
     await new Promise((resolve) => setTimeout(resolve, 0));
     const accumulated: Study[] = [];
     const errors: string[] = [];
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+    for (let i = 0; i < fileArray.length; i++) {
+      const file = fileArray[i];
       const lower = file.name.toLowerCase();
       if (i > 0) {
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -50,7 +51,7 @@ export const ImportStudiesModal: React.FC<ImportStudiesModalProps> = ({
           studies = parseBibTeXFormat(txt, sourceName);
         } else {
           const txt = await file.text();
-          if (txt.includes('PMID-') || txt.includes('TI  -') || txt.includes('FAU -')) {
+          if (isMedlineNbibContent(txt)) {
             studies = parseNbibFormat(txt, sourceName);
           } else {
             studies = parseRisFormat(txt, sourceName);
@@ -120,7 +121,10 @@ export const ImportStudiesModal: React.FC<ImportStudiesModalProps> = ({
               type="file"
               multiple
               accept=".ris,.nbib,.fcgi,.csv,.xlsx,.xls,.bib,.txt"
-              onChange={(e) => handleFileUpload(e.target.files)}
+              onChange={(e) => {
+                handleFileUpload(e.target.files);
+                e.target.value = '';
+              }}
               className="hidden"
               id="modal-citation-file"
             />

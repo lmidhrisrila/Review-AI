@@ -1,4 +1,4 @@
-import {
+import type {
   Study,
   StudyRiskOfBiasAssessment,
   StudyRiskOfBiasDomain,
@@ -6,7 +6,7 @@ import {
   StudyLimitationsSynthesis,
   GradeOutcomeRow,
   GradeCertaintyLevel,
-} from '../types/review';
+} from '../types/review.ts';
 
 /**
  * Super-Expert Systematic Reviewer Extraction Engine

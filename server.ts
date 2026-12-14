@@ -1,9 +1,16 @@
-import express, { NextFunction, Request, Response } from 'express';
-import { createServer as createViteServer } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import pdfParse from 'pdf-parse';
 import { GoogleGenAI } from '@google/genai';
-import { evaluateStudyWithKeywords } from './src/utils/keywordMatcher';
-import { resolveAndDownloadDoiPdf } from './src/server/doiPdfResolver';
+import { evaluateStudyWithKeywords } from './src/utils/keywordMatcher.ts';
+import { resolveAndDownloadDoiPdf } from './src/server/doiPdfResolver.ts';
+import {
+  extractStudyDataFromText,
+  buildDefaultRiskOfBiasAssessment,
+  buildDefaultLimitationsSynthesis,
+} from './src/utils/studyDataExtractor.ts';
 import {
   claimFirstAdmin,
   createSessionToken,
@@ -16,13 +23,13 @@ import {
   readStoredUsers,
   resolveAuthenticatedUser,
   revokeSessionToken,
-  StoredAuthUser,
+  type StoredAuthUser,
   toPublicUser,
   verifyConstantTimeSecret,
   verifyPasswordHash,
   verifySessionToken,
   writeStoredUsers,
-} from './src/server/authStore';
+} from './src/server/authStore.ts';
 import {
   isProjectStoreInitialized,
   isUserAssignedToProject,
@@ -30,10 +37,10 @@ import {
   sanitizeCollaborators,
   sanitizeProjectUpdateForActor,
   writeStoredProjects,
-} from './src/server/projectStore';
-import { sampleProjects } from './src/data/sampleProjects';
-import { AppUser, UserRole } from './src/types/user';
-import { ReviewProject } from './src/types/review';
+} from './src/server/projectStore.ts';
+import { sampleProjects } from './src/data/sampleProjects.ts';
+import type { AppUser, UserRole } from './src/types/user.ts';
+import type { ReviewProject } from './src/types/review.ts';
 
 interface AuthenticatedRequest extends Request {
   authUser?: AppUser;
@@ -75,10 +82,14 @@ function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFuncti
 }
 
 const app = express();
-const port = 3000;
+const port = Number(process.env.PORT) || 3000;
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+app.get('/healthz', (_req: Request, res: Response) => {
+  return res.status(200).json({ ok: true });
+});
 
 // 0. Authentication & User Provisioning Endpoints
 app.get('/api/auth/status', (_req: Request, res: Response) => {
@@ -504,14 +515,22 @@ app.delete('/api/projects/:id', requireAdmin, (req: AuthenticatedRequest, res: R
   return res.json({ ok: true });
 });
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
+let aiClient: GoogleGenAI | null = null;
+function getAiClient(): GoogleGenAI | null {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) return null;
+  if (!aiClient) {
+    aiClient = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+  return aiClient;
+}
 
 async function evaluateFullTextWithGeminiOrRules(
   study: any,
@@ -609,6 +628,11 @@ Return strict JSON matching this schema:
     { "id": "topic" | "population" | "concept" | "context" | "design" | "outcomes" | "pubtype" | "date_language", "criterion": string, "status": "PASS" | "FAIL", "applicable": boolean, "evidence": string, "codeOnFail": string }
   ]
 }`;
+
+    const ai = getAiClient();
+    if (!ai) {
+      return ruleResult;
+    }
 
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',
@@ -825,12 +849,6 @@ app.post('/api/ai/screen-fulltext-batch', async (req: Request, res: Response) =>
 });
 
 // 4. Expert Systematic Review 8-Step Data Extraction Endpoint (Sheet 1, Sheet 2 RoB, Sheet 4 Limitations)
-import {
-  extractStudyDataFromText,
-  buildDefaultRiskOfBiasAssessment,
-  buildDefaultLimitationsSynthesis,
-} from './src/utils/studyDataExtractor';
-
 app.post('/api/ai/extract-study', async (req: Request, res: Response) => {
   try {
     const { study, reviewQuestion } = req.body || {};
@@ -981,6 +999,15 @@ Return strict JSON matching this structure:
 }`;
 
     try {
+      const ai = getAiClient();
+      if (!ai) {
+        return res.json({
+          extracted: baseExtracted,
+          riskOfBiasAssessment: baseRob,
+          limitationsSynthesis: baseLim,
+          usedAi: false,
+        });
+      }
       const aiRes = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: prompt,
@@ -1086,13 +1113,26 @@ Return strict JSON matching this structure:
 
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static('dist'));
+    const rootDir = path.dirname(fileURLToPath(import.meta.url));
+    const distDir = path.resolve(rootDir, 'dist');
+    const indexHtml = path.join(distDir, 'index.html');
+    app.use(express.static(distDir));
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+        return next();
+      }
+      if (fs.existsSync(indexHtml)) {
+        return res.sendFile(indexHtml);
+      }
+      return res.status(200).send('OK');
+    });
   }
 
   app.listen(port, '0.0.0.0', () => {

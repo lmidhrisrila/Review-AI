@@ -23,6 +23,7 @@ import {
   parseCsvFormat,
   parseExcelFormat,
   parseNbibFormat,
+  isMedlineNbibContent,
 } from '../utils/risParser';
 import { getProjectDedupStats } from '../utils/dedupUtils';
 import { getBooleanHighlightKeywords } from '../utils/keywordMatcher';
@@ -52,9 +53,41 @@ export const UploadStudiesView: React.FC<UploadStudiesViewProps> = ({
   const [tablePage, setTablePage] = useState(1);
   const booleanHighlight = useMemo(() => getBooleanHighlightKeywords(project), [project]);
 
+  const readCitationFileText = async (file: File): Promise<string> => {
+    const ab = await file.arrayBuffer();
+    const bytes = new Uint8Array(ab);
+    if (bytes.length >= 2) {
+      if (bytes[0] === 0xff && bytes[1] === 0xfe) {
+        return new TextDecoder('utf-16le').decode(bytes);
+      }
+      if (bytes[0] === 0xfe && bytes[1] === 0xff) {
+        return new TextDecoder('utf-16be').decode(bytes);
+      }
+    }
+    // Check for BOM-less UTF-16 (every second byte is 0x00 in ASCII header)
+    let evenZeros = 0;
+    let oddZeros = 0;
+    const probeLen = Math.min(bytes.length, 200);
+    for (let i = 0; i < probeLen; i++) {
+      if (bytes[i] === 0) {
+        if (i % 2 === 0) evenZeros++;
+        else oddZeros++;
+      }
+    }
+    if (oddZeros > probeLen * 0.25 && evenZeros < probeLen * 0.1) {
+      return new TextDecoder('utf-16le').decode(bytes);
+    }
+    if (evenZeros > probeLen * 0.25 && oddZeros < probeLen * 0.1) {
+      return new TextDecoder('utf-16be').decode(bytes);
+    }
+    return new TextDecoder('utf-8').decode(bytes);
+  };
+
   // Handle MULTIPLE files upload
-  const handleFilesChange = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+  const handleFilesChange = async (files: FileList | File[] | null) => {
+    const fileArray = files ? Array.from(files) : [];
+    if (fileArray.length === 0) return;
+
     setIsProcessing(true);
     setParsingError(null);
     setSuccessToast(null);
@@ -65,8 +98,8 @@ export const UploadStudiesView: React.FC<UploadStudiesViewProps> = ({
     const fileNames: string[] = [];
     const errors: string[] = [];
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+    for (let i = 0; i < fileArray.length; i++) {
+      const file = fileArray[i];
       fileNames.push(file.name);
       const lower = file.name.toLowerCase();
       if (i > 0) {
@@ -92,24 +125,24 @@ export const UploadStudiesView: React.FC<UploadStudiesViewProps> = ({
           const ab = await file.arrayBuffer();
           parsed = parseExcelFormat(ab, inferDatabaseFromFilename('Excel Import'));
         } else if (lower.endsWith('.csv')) {
-          const txt = await file.text();
+          const txt = await readCitationFileText(file);
           parsed = parseCsvFormat(txt, inferDatabaseFromFilename('CSV Import'));
         } else if (lower.endsWith('.nbib') || lower.endsWith('.fcgi')) {
-          const txt = await file.text();
+          const txt = await readCitationFileText(file);
           parsed = parseNbibFormat(txt, inferDatabaseFromFilename('PubMed'));
         } else if (lower.endsWith('.ris') || lower.endsWith('.txt')) {
-          const txt = await file.text();
-          if (txt.includes('PMID-') || txt.includes('TI  -') || txt.includes('FAU -')) {
+          const txt = await readCitationFileText(file);
+          if (isMedlineNbibContent(txt)) {
             parsed = parseNbibFormat(txt, inferDatabaseFromFilename('PubMed'));
           } else {
             parsed = parseRisFormat(txt, inferDatabaseFromFilename('RIS Citation'));
           }
         } else if (lower.endsWith('.bib')) {
-          const txt = await file.text();
+          const txt = await readCitationFileText(file);
           parsed = parseBibTeXFormat(txt, inferDatabaseFromFilename('BibTeX Citation'));
         } else {
-          const txt = await file.text();
-          if (txt.includes('PMID-') || txt.includes('TI  -')) {
+          const txt = await readCitationFileText(file);
+          if (isMedlineNbibContent(txt)) {
             parsed = parseNbibFormat(txt, inferDatabaseFromFilename('PubMed'));
           } else {
             parsed = parseRisFormat(txt, inferDatabaseFromFilename('Imported Citation'));
@@ -138,7 +171,7 @@ export const UploadStudiesView: React.FC<UploadStudiesViewProps> = ({
       }
       setStagedStudies(newStudies);
       setTablePage(1);
-      setSuccessToast(`Parsed ${newStudies.length} total studies across ${files.length} file(s)!`);
+      setSuccessToast(`Parsed ${newStudies.length} total studies across ${fileArray.length} file(s)!`);
     }
   };
 
@@ -250,12 +283,22 @@ export const UploadStudiesView: React.FC<UploadStudiesViewProps> = ({
           </div>
 
           {/* Drag & Drop Area with Multiple File Support */}
-          <div className="border-2 border-dashed border-slate-300 hover:border-teal-700 rounded-2xl p-8 text-center transition-all cursor-pointer bg-slate-50/60 hover:bg-teal-50/20 group">
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              handleFilesChange(e.dataTransfer.files);
+            }}
+            className="border-2 border-dashed border-slate-300 hover:border-teal-700 rounded-2xl p-8 text-center transition-all cursor-pointer bg-slate-50/60 hover:bg-teal-50/20 group"
+          >
             <input
               type="file"
               multiple
               accept=".nbib,.fcgi,.ris,.txt,.csv,.xlsx,.xls,.bib"
-              onChange={(e) => handleFilesChange(e.target.files)}
+              onChange={(e) => {
+                handleFilesChange(e.target.files);
+                e.target.value = '';
+              }}
               className="hidden"
               id="multi-literature-upload"
             />

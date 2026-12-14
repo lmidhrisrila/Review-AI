@@ -1,9 +1,9 @@
-import {
+import type {
   AiScreeningResult,
   EligibilityCriteriaConfig,
   FullTextChecklistItem,
   Study,
-} from '../types/review';
+} from '../types/review.ts';
 
 export interface ExclusionCodeDef {
   code: string;

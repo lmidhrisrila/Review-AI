@@ -1,5 +1,5 @@
-import { ReviewProject, Study } from '../types/review';
-import { evaluateStudyWithKeywords, getExclusionReasonFromAi } from '../utils/keywordMatcher';
+import type { ReviewProject, Study } from '../types/review.ts';
+import { evaluateStudyWithKeywords, getExclusionReasonFromAi } from '../utils/keywordMatcher.ts';
 
 interface SampleStudyTemplate {
   title: string;

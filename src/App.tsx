@@ -347,11 +347,14 @@ export const App: React.FC = () => {
   const handleImportStudies = (newStudies: Study[]) => {
     if (!activeProject) return;
     const combined = [...activeProject.studies, ...newStudies];
-    handleUpdateActiveProject({
-      ...activeProject,
-      studies: combined,
-      updatedAt: new Date().toISOString(),
-    });
+    handleUpdateActiveProject(
+      {
+        ...activeProject,
+        studies: combined,
+        updatedAt: new Date().toISOString(),
+      },
+      true
+    );
   };
 
   const handleAddObjectiveQuestion = (question: ObjectiveQuestion) => {

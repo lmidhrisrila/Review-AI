@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Collaborator, ReviewProject } from '../types/review';
-import { AppUser } from '../types/user';
-import { isAdminRole } from './authStore';
+import type { Collaborator, ReviewProject } from '../types/review.ts';
+import type { AppUser } from '../types/user.ts';
+import { isAdminRole } from './authStore.ts';
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
 const PROJECT_STORE_FILE = path.resolve(DATA_DIR, 'projects.json');
